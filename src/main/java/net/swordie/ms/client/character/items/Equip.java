@@ -1739,9 +1739,61 @@ for (int i = 0; i < getChuc(); i++) {
         return baseLevel + getiIncReq();
     }
 
-private static final Map<Integer, Integer> UPGRADE_LEVEL_OVERRIDES = Map.of(
-        1052669, 250, // Sweetwater Suit
-        1062158, 250  // Homecoming Victory Bottom
+private static final Map<Integer, Integer> UPGRADE_LEVEL_OVERRIDES = Map.ofEntries(
+        // Sweetwater armor and accessories
+        Map.entry(1003976, 250), // Sweetwater Hat
+        Map.entry(1012438, 250), // Sweetwater Tattoo
+        Map.entry(1022211, 250), // Sweetwater Monocle
+        Map.entry(1032224, 250), // Sweetwater Earrings
+        Map.entry(1052669, 250), // Sweetwater Suit
+        Map.entry(1072870, 250), // Sweetwater Shoes
+        Map.entry(1082556, 250), // Sweetwater Gloves
+        Map.entry(1102623, 250), // Sweetwater Cape
+        Map.entry(1113078, 250), // Sweetwater Ring
+        Map.entry(1122269, 250), // Sweetwater Pendant
+        Map.entry(1132247, 250), // Sweetwater Belt
+        Map.entry(1152160, 250), // Sweetwater Shoulder
+
+        // Sweetwater weapons
+        Map.entry(1212089, 250), // Sweetwater Shining Rod
+        Map.entry(1213032, 250), // Sweetwater Bladecaster
+        Map.entry(1214036, 250), // Sweetwater Whispershot
+        Map.entry(1222084, 250), // Sweetwater Soul Shooter
+        Map.entry(1232084, 250), // Sweetwater Demon Sword
+        Map.entry(1242090, 250), // Sweetwater Chain Sword
+        Map.entry(1252033, 250), // Sweetwater Tigress Scepter
+        Map.entry(1262029, 250), // Sweetwater Psy-limiter
+        Map.entry(1272028, 250), // Sweetwater Chain
+        Map.entry(1282028, 250), // Sweetwater Lucent Gauntlet
+        Map.entry(1292035, 250), // Sweetwater Ritual Fan
+        Map.entry(1302297, 250), // Sweetwater Sword
+        Map.entry(1312173, 250), // Sweetwater Axe
+        Map.entry(1322223, 250), // Sweetwater Mace
+        Map.entry(1332247, 250), // Sweetwater Knife
+        Map.entry(1342090, 250), // Sweetwater Katara
+        Map.entry(1362109, 250), // Sweetwater Cane
+        Map.entry(1372195, 250), // Sweetwater Wand
+        Map.entry(1382231, 250), // Sweetwater Staff
+        Map.entry(1402220, 250), // Sweetwater Two-Handed Sword
+        Map.entry(1412152, 250), // Sweetwater Two-Handed Axe
+        Map.entry(1422158, 250), // Sweetwater Maul
+        Map.entry(1432187, 250), // Sweetwater Spear
+        Map.entry(1442242, 250), // Sweetwater Polearm
+        Map.entry(1452226, 250), // Sweetwater Bow
+        Map.entry(1462213, 249), // Sweetwater Crossbow (temporary level 249)
+        Map.entry(1472235, 250), // Sweetwater Steer
+        Map.entry(1482189, 250), // Sweetwater Grip
+        Map.entry(1492199, 250), // Sweetwater Shooter
+        Map.entry(1522113, 250), // Sweetwater Twin Angels
+        Map.entry(1532118, 250), // Sweetwater Hand Cannon
+        Map.entry(1542072, 250), // Sweetwater Katana
+        Map.entry(1552072, 250), // Sweetwater Wind
+        Map.entry(1582025, 250), // Sweetwater Gauntlet Buster
+        Map.entry(1592032, 250), // Sweetwater Ancient Bow
+        Map.entry(1690205, 250), // Sweetwater Weapon
+
+        // Existing custom override
+        Map.entry(1062158, 250)  // Homecoming Victory Bottom
 );
 
     public int getReqLevel() {
