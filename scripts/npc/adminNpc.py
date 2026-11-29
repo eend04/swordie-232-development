@@ -134,7 +134,7 @@ def showEquipDetails(bagIndex, equipInvTypeVal):
             opt = item.getOption(i, False)
             if opt != 0:
                 pOpt = ItemData.getItemOptionById(opt)
-                itemstring += pOpt.getString(item.getReqLevel()).replace("#", "")
+                itemstring += pOpt.getString(item.getUpgradeLevel()).replace("#", "")
                 itemstring += "\r\n"
 
     #bonus cube
@@ -154,7 +154,7 @@ def showEquipDetails(bagIndex, equipInvTypeVal):
             opt = item.getOption(i, True)
             if opt != 0:
                 pOpt = ItemData.getItemOptionById(opt)
-                itemstring += pOpt.getString(item.getReqLevel()).replace("#", "")
+                itemstring += pOpt.getString(item.getUpgradeLevel()).replace("#", "")
                 itemstring += "\r\n"
     #end
     itemstring += "\r\n#L0#Back to list #l"
