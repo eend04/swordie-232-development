@@ -1674,13 +1674,11 @@ for (int i = 0; i < getChuc(); i++) {
     }
 
     public Set<Integer> getNonAddBaseStat(BaseStat baseStat) {
-        var equipBase = ItemData.getEquipInfoById(getItemId());
-        var reqLevel = equipBase != null ? equipBase.getrLevel() : 0;
         // TODO: Sockets
         Set<Integer> res = new HashSet<>();
         for (int i = 0; i < getOptions().size() - 1; i++) { // last one is anvil => skipped
             int id = getOptions().get(i);
-            int level = (reqLevel + getiIncReq()) / 10;
+            int level = getUpgradeLevel() / 10;
             ItemOption io = ItemData.getItemOptionById(id);
             if (io != null) {
                 Map<BaseStat, Double> valMap = io.getStatValuesByLevel(level);
