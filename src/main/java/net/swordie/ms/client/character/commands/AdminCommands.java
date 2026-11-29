@@ -1253,6 +1253,68 @@ public static class SpawnHardDarknell3 extends AdminCommand {
         }
     }
 
+    @Command(names = {"showpotential", "showpotentials"}, requiredType = Tester)
+    public static class PotentialStats extends AdminCommand {
+
+        public static void execute(Char chr, String[] args) {
+            if (args.length < 2) {
+                chr.chatMessage("Usage: !showpotential <equip inventory slot>");
+                return;
+            }
+
+            int slot;
+            try {
+                slot = Integer.parseInt(args[1]);
+            } catch (NumberFormatException e) {
+                chr.chatMessage("Invalid inventory slot.");
+                return;
+            }
+
+            Item item = chr.getEquipInventory().getItemBySlot(slot);
+            if (!(item instanceof Equip)) {
+                chr.chatMessage("No equipment found in slot " + slot + ".");
+                return;
+            }
+
+            Equip equip = (Equip) item;
+            int actualLevel = equip.getReqLevel() + equip.getiIncReq();
+            int upgradeLevel = equip.getUpgradeLevel();
+
+            chr.chatMessage(AdminChat, String.format(
+                    "Potential | Item ID: %d | Level: %d | Spoofed Level: %d",
+                    equip.getItemId(), actualLevel, upgradeLevel));
+
+            for (int i = 0; i < 3; i++) {
+                sendPotentialLine(chr, equip, i, false, upgradeLevel);
+            }
+
+            for (int i = 0; i < 3; i++) {
+                sendPotentialLine(chr, equip, i, true, upgradeLevel);
+            }
+        }
+
+        private static void sendPotentialLine(Char chr, Equip equip, int line, boolean bonus, int upgradeLevel) {
+            int optionId = equip.getOption(line, bonus);
+            String potentialType = bonus ? "Bonus Potential" : "Potential";
+
+            if (optionId <= 0) {
+                chr.chatMessage(AdminChat, String.format("%s Line %d: Empty", potentialType, line + 1));
+                return;
+            }
+
+            ItemOption option = ItemData.getItemOptionById(optionId);
+            if (option == null) {
+                chr.chatMessage(AdminChat, String.format(
+                        "%s Line %d: Unknown option ID %d", potentialType, line + 1, optionId));
+                return;
+            }
+
+            chr.chatMessage(AdminChat, String.format(
+                    "%s Line %d: %s (Option ID: %d)",
+                    potentialType, line + 1, option.getString(upgradeLevel), optionId));
+        }
+    }
+
     @Command(names = {"setflame", "flame"}, requiredType = Tester)
     public static class setFlame extends AdminCommand {
 
