@@ -267,7 +267,7 @@ def do_cubing():
                         else:
                             sendStr += "#g(Legendary) #k"
                         pOpt = ItemData.getItemOptionById(opt)
-                        sendStr += pOpt.getString(equip.getReqLevel()).replace("#", "")
+                        sendStr += pOpt.getString(equip.getUpgradeLevel()).replace("#", "")
                     sendStr += "#l\r\n"
                 sendStr += "#L0#Use another cube on #v{}##t{}?".format(equip.getItemId(), equip.getItemId())
 
@@ -335,7 +335,7 @@ def do_cubing():
                     else:
                         sendStr += "#g(Legendary) #k"
                     pOpt = ItemData.getItemOptionById(opt)
-                    sendStr += pOpt.getString(equip.getReqLevel()).replace("#", "")
+                    sendStr += pOpt.getString(equip.getUpgradeLevel()).replace("#", "")
                 sendStr += "#l\r\n"
             sm.sendSayOkay(sendStr)
 
