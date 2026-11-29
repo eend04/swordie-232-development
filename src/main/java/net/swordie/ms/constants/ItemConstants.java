@@ -227,7 +227,8 @@ public class ItemConstants {
             1114302, // Synergy Ring
             1114303, // Cosmos Ring
             1114304, // Reboot Cosmos Ring
-            1114305, // Chaos Ring
+            1114305, // Chaos 
+			1113038, // alien ring
     };
 
     public static final int NON_KMS_BOSS_SETS[] = {
@@ -815,14 +816,15 @@ public class ItemConstants {
                 isMechanicalHeart(itemid);
     }
 
-    public static boolean canEquipHavePotential(Equip equip) {
-        return !equip.isCash() &&
-                canEquipTypeHavePotential(equip.getItemId()) &&
-                !equip.getInfo().isNoPotential() &&
-                (ItemData.getEquipInfoById(equip.getItemId()).getTuc() >= 1 || isTucIgnoreItem(equip.getItemId()));
-    }
+public static boolean canEquipHavePotential(Equip equip) {
+    return !equip.isCash() &&
+            canEquipTypeHavePotential(equip.getItemId()) &&
+            (!equip.getInfo().isNoPotential() || equip.getItemId() == 1113038) &&
+            (ItemData.getEquipInfoById(equip.getItemId()).getTuc() >= 1 ||
+                    isTucIgnoreItem(equip.getItemId()));
+}
 
-    public static boolean canEquipHaveFlame(Equip equip) {
+       public static boolean canEquipHaveFlame(Equip equip) {
         return !equip.isCash() && (isPendant(equip.getItemId()) ||
                 (isWeapon(equip.getItemId()) && !isKatara(equip.getItemId()) && !isSecondary(equip.getItemId()) && !isShield(equip.getItemId())) ||
                 isBelt(equip.getItemId()) ||
@@ -837,7 +839,16 @@ public class ItemConstants {
                 Util.makeSet(EXCEPTIONAL_EX_ALLOWED).contains(equip.getItemId()) ||
                 isGlove(equip.getItemId()) ||
                 isCape(equip.getItemId()) ||
-                isPocketItem(equip.getItemId()));
+                isPocketItem(equip.getItemId()) ||
+				isRing(equip.getItemId()) ||
+				isTotem(equip.getItemId()) ||
+				isMechanicalHeart(equip.getItemId()) ||
+				isBadge(equip.getItemId()) ||
+				isMedal(equip.getItemId()) ||
+				isShoulder(equip.getItemId()) ||
+				isSecondary(equip.getItemId()) ||
+				isAndroid(equip.getItemId()) ||
+				isEmblem(equip.getItemId()));
     }
 
     public static boolean canEquipGoldHammer(Equip equip) {
