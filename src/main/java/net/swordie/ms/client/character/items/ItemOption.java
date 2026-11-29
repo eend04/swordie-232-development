@@ -95,12 +95,28 @@ public class ItemOption {
         }
     }
 
+    /**
+     * Gets the closest available potential data level that does not exceed the requested level.
+     * Some equipment levels (for example, 250) do not have a dedicated entry in ItemOption data.
+     */
+    private int getAvailableLevel(Map<Integer, ?> values, int level) {
+        int closestLevel = -1;
+        for (int availableLevel : values.keySet()) {
+            if (availableLevel <= level && availableLevel > closestLevel) {
+                closestLevel = availableLevel;
+            }
+        }
+        return closestLevel;
+    }
+
     public Map<BaseStat, Double> getStatValuesByLevel(int level) {
         if (level == 0) {
             level = 1;
         }
 
-        return getStatValuesPerLevel().getOrDefault(level, new HashMap<>());
+        Map<Integer, Map<BaseStat, Double>> values = getStatValuesPerLevel();
+        int availableLevel = getAvailableLevel(values, level);
+        return availableLevel < 0 ? new HashMap<>() : values.get(availableLevel);
     }
 
     public Map<ItemOptionType, Integer> getMiscValuesByLevel(int level) {
@@ -108,7 +124,9 @@ public class ItemOption {
             level = 1;
         }
 
-        return getMiscValuesPerLevel().getOrDefault(level, new HashMap<>());
+        Map<Integer, Map<ItemOptionType, Integer>> values = getMiscValuesPerLevel();
+        int availableLevel = getAvailableLevel(values, level);
+        return availableLevel < 0 ? new HashMap<>() : values.get(availableLevel);
     }
 
     public boolean isAppliedFromFan() {
