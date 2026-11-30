@@ -1755,6 +1755,9 @@ private static final Map<Integer, Integer> UPGRADE_LEVEL_OVERRIDES = Map.ofEntri
         // Sweetwater weapons
         Map.entry(1462213, 249), // Sweetwater Crossbow (temporary level 249)
 
+		// outlaw heart > total control
+        Map.entry(1672069, 200), // outlaw heart
+		
         // Existing custom override
         Map.entry(1062158, 250)  // Homecoming Victory Bottom
 );

@@ -63,7 +63,7 @@ if selection == 1:  # Auto Flame
                 + "\r\nYou currently have #r%s#i%d##b" % (format(playerFlame, ','),flameID)
                 + "\r\nPlease specify your target flame score:"
                 + "\r\n(main 1, sec 0.125, att 4, all 10)"
-                + "\r\n(boss 8, dmg 16)", 100, 50, 1200)
+                + "\r\n(boss 8, dmg 16)", 100, 50, 5000)
             statChoice = sm.sendNext("Select Target Stat: "
                                      +"\r\n#L0##b Auto (for equipment job)"
                                      +"\r\n#L1##b STR (+dex)"
