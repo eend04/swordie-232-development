@@ -1237,10 +1237,11 @@ public static class SpawnHardDarknell3 extends AdminCommand {
 
             int actualLevel = equip.getReqLevel() + equip.getiIncReq();
             int upgradeLevel = equip.getUpgradeLevel();
+            int setItemId = equip.getInfo() == null ? 0 : equip.getInfo().getSetItemID();
 
             chr.chatMessage(AdminChat, String.format(
-                    "Flame Stats | Item ID: %d | Level: %d | Spoofed Level: %d",
-                    equip.getItemId(), actualLevel, upgradeLevel));
+                    "Flame Stats | Item ID: %d | Set ID: %d | Level: %d | Spoofed Level: %d",
+                    equip.getItemId(), setItemId, actualLevel, upgradeLevel));
 
             chr.chatMessage(AdminChat, String.format(
                     "STR: %d | DEX: %d | INT: %d | LUK: %d",
@@ -1279,10 +1280,11 @@ public static class SpawnHardDarknell3 extends AdminCommand {
             Equip equip = (Equip) item;
             int actualLevel = equip.getReqLevel() + equip.getiIncReq();
             int upgradeLevel = equip.getUpgradeLevel();
+            int setItemId = equip.getInfo() == null ? 0 : equip.getInfo().getSetItemID();
 
             chr.chatMessage(AdminChat, String.format(
-                    "Potential | Item ID: %d | Level: %d | Spoofed Level: %d",
-                    equip.getItemId(), actualLevel, upgradeLevel));
+                    "Potential | Item ID: %d | Set ID: %d | Level: %d | Spoofed Level: %d",
+                    equip.getItemId(), setItemId, actualLevel, upgradeLevel));
 
             for (int i = 0; i < 3; i++) {
                 sendPotentialLine(chr, equip, i, false, upgradeLevel);
