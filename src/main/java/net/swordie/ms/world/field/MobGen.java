@@ -35,7 +35,7 @@ public class MobGen extends Life {
     /**
      * Spawns a Mob at the position of this MobGen.
      */
-    public void spawnMob(boolean buffed) {
+    public boolean spawnMob(boolean buffed) {
         Mob mob = getMob().toMob();
         Field field = getField();
 
@@ -49,7 +49,7 @@ public class MobGen extends Life {
         }
         if (fh == null) {
             // Edge case where the mob is spawned on some weird foothold
-            return;
+            return false;
         }
         mob.setHomeFoothold(fh.deepCopy());
         mob.setCurFoodhold(fh.deepCopy());
@@ -66,6 +66,7 @@ public class MobGen extends Life {
         }
         setNextPossibleSpawnTime(System.currentTimeMillis() + (getMob().getMobTime() * 1000));
         setHasSpawned(true);
+        return true;
     }
 
     public MobGen deepCopy() {

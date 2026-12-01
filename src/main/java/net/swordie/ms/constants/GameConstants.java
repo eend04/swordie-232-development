@@ -63,8 +63,34 @@ public class GameConstants {
     public static final int GUILD_BASE = 200000301;
     public static final int FOREST_OF_TENACITY = 993001000;
     public static final int DEFAULT_FIELD_MOB_CAPACITY = 42;
-    public static final double DEFAULT_FIELD_MOB_RATE_BY_MOBGEN_COUNT = 1.5;
+    // Standard mob spawning
+    public static final double DEFAULT_FIELD_MOB_RATE_BY_MOBGEN_COUNT = 1.5; // Standard map capacity multiplier
+    public static final double MOBGEN_SPAWN_MULTIPLIER = 1.0; // Standard monsters spawned per eligible MobGen per generation cycle
+
+    // Continental Grandis (Cernium, Burning Cernium, Hotel Arcus)
+    public static final double CONTINENTAL_GRANDIS_MOB_CAPACITY_MULTIPLIER = 1.7;
+    public static final double CONTINENTAL_GRANDIS_MOBGEN_SPAWN_MULTIPLIER = 1.5;
+
     public static final int BASE_MOB_RESPAWN_RATE = 2160; // In milliseconds
+
+    public static boolean isContinentalGrandisMap(int mapId) {
+        return (mapId >= 410000500 && mapId <= 410000770) // Cernium
+                || (mapId >= 410002000 && mapId <= 410002080) // Cernium special map variants
+                || (mapId >= 410000800 && mapId <= 410001030) // Burning Cernium
+                || (mapId >= 410003000 && mapId <= 410003210); // Hotel Arcus
+    }
+
+    public static double getFieldMobCapacityMultiplier(int mapId) {
+        return isContinentalGrandisMap(mapId)
+                ? CONTINENTAL_GRANDIS_MOB_CAPACITY_MULTIPLIER
+                : DEFAULT_FIELD_MOB_RATE_BY_MOBGEN_COUNT;
+    }
+
+    public static double getMobGenSpawnMultiplier(int mapId) {
+        return isContinentalGrandisMap(mapId)
+                ? CONTINENTAL_GRANDIS_MOBGEN_SPAWN_MULTIPLIER
+                : MOBGEN_SPAWN_MULTIPLIER;
+    }
     public static final double KISHIN_MOB_MULTIPLIER = 1.7;
     public static final double KISHIN_MOB_RATE_MULTIPLIER = 1.7;
     public static final Rect MOB_CHECK_RECT = new Rect(-100, -100, 100, 100);

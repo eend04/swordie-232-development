@@ -168,6 +168,25 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
         }
     }
 
+    @Command(names = {"spawninfo"}, requiredType = Admin)
+    public static class SpawnInfo extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            Field field = chr.getField();
+            int mapId = field.getId();
+            boolean continentalGrandis = GameConstants.isContinentalGrandisMap(mapId);
+            double capacityMultiplier = GameConstants.getFieldMobCapacityMultiplier(mapId);
+            double spawnMultiplier = GameConstants.getMobGenSpawnMultiplier(mapId);
+
+            chr.chatMessage("Spawn info for map %d:", mapId);
+            chr.chatMessage("Continental Grandis: %s", continentalGrandis ? "YES" : "NO");
+            chr.chatMessage("Mob capacity multiplier: %.1fx", capacityMultiplier);
+            chr.chatMessage("MobGen spawn multiplier: %.1fx", spawnMultiplier);
+            chr.chatMessage("Fixed mob capacity: %d", field.getInfo().getFixedMobCapacity());
+            chr.chatMessage("Current spawned mobs: %d", field.getMobs().size());
+            chr.chatMessage("Respawn interval: %d ms", GameConstants.BASE_MOB_RESPAWN_RATE);
+        }
+    }
+
     @Command(names = {"test"}, requiredType = Admin)
     public static class Test extends AdminCommand {
 

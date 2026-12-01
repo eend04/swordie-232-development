@@ -706,7 +706,7 @@ public class FieldData {
             }
             field.setFieldClearScript(CustomFieldClearScript.byFieldId(field.getId()));
             var mobGens = field.getMobGens();
-            field.setFixedMobCapacity((int) (mobGens.size() * GameConstants.DEFAULT_FIELD_MOB_RATE_BY_MOBGEN_COUNT));
+            field.setFixedMobCapacity((int) (mobGens.size() * GameConstants.getFieldMobCapacityMultiplier(field.getId())));
 
             int avgLv = 0;
             for (var mobGenLife : mobGens) {
