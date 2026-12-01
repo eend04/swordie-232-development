@@ -1502,8 +1502,9 @@ public class Field {
             Collections.shuffle(shuffledMobs);
             for (MobGen mg : shuffledMobs) {
                 if (mg.canSpawnOnField(this)) {
-                    int guaranteedSpawns = (int) Math.floor(GameConstants.MOBGEN_SPAWN_MULTIPLIER);
-                    double fractionalChance = GameConstants.MOBGEN_SPAWN_MULTIPLIER - guaranteedSpawns;
+                    double spawnMultiplier = GameConstants.getMobGenSpawnMultiplier(getId());
+                    int guaranteedSpawns = (int) Math.floor(spawnMultiplier);
+                    double fractionalChance = spawnMultiplier - guaranteedSpawns;
                     boolean spawnSucceeded = true;
 
                     // Spawn the guaranteed whole-number portion of the configured multiplier.
