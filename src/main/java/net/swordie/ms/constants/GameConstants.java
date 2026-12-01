@@ -75,6 +75,7 @@ public class GameConstants {
 
     public static boolean isContinentalGrandisMap(int mapId) {
         return (mapId >= 410000500 && mapId <= 410000770) // Cernium
+                || (mapId >= 410002000 && mapId <= 410002080) // Cernium special map variants
                 || (mapId >= 410000800 && mapId <= 410001030) // Burning Cernium
                 || (mapId >= 410003000 && mapId <= 410003210); // Hotel Arcus
     }
