@@ -539,10 +539,12 @@ public class ItemHandler {
                 chr.addSkill(soulSkillID, soulSkillLv, 2);
             }
         }
-        short option = ItemConstants.getSoulOptionFromSoul(item.getItemId());
-        if (option == 0) {
-            option = (short) ItemConstants.getRandomSoulOption();
-        }
+short option = ItemConstants.getSoulOptionFromSoul(item.getItemId());
+if (item.getItemId() == 2591590) {
+    option = (short) (Math.random() < 0.5 ? 32051 : 32053);
+} else if (option == 0) {
+    option = (short) ItemConstants.getRandomSoulOption();
+}
         equip.setSoulOption(option);
         equip.updateToChar(chr);
 
