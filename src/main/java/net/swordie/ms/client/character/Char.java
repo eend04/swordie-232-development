@@ -171,6 +171,8 @@ public class Char {
 
     private Client client;
     private int rewardPoints;
+    // Persistent character-wide final damage bonus, expressed as percentage points.
+    private int bonusFinalDamage;
 
     private int id;
     private int userId;
@@ -4357,6 +4359,9 @@ public class Char {
 
             switch (baseStat) {
                 case fd:
+                    if (bonusFinalDamage != 0) {
+                        statSet.add(bonusFinalDamage);
+                    }
                     stat = 100;
                     for (int s : statSet) {
                         stat *= 1D + s / 100D;
@@ -4587,6 +4592,14 @@ public class Char {
 
     public int getTotalStat(BaseStat stat) {
         return (int) getTotalStatAsDouble(stat);
+    }
+
+    public int getBonusFinalDamage() {
+        return bonusFinalDamage;
+    }
+
+    public void setBonusFinalDamage(int bonusFinalDamage) {
+        this.bonusFinalDamage = bonusFinalDamage;
     }
 
     /**
