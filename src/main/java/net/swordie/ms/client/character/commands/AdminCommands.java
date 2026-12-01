@@ -157,6 +157,17 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
         }
     }
 
+    @Command(names = {"showfd"}, requiredType = Admin)
+    public static class ShowFinalDamage extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            int persistentFd = chr.getBonusFinalDamage();
+            int totalFd = chr.getTotalStat(BaseStat.fd);
+
+            chr.chatMessage("Persistent character FD: %d%%", persistentFd);
+            chr.chatMessage("Total current FD (multiplicative): %d%%", totalFd);
+        }
+    }
+
     @Command(names = {"test"}, requiredType = Admin)
     public static class Test extends AdminCommand {
 
