@@ -1443,74 +1443,76 @@ public static class SpawnHardDarknell3 extends AdminCommand {
         }
     }
 
-    @Command(names = {"getitem", "item"}, requiredType = Tester)
-    public static class GetItem extends AdminCommand {
-        public static void execute(Char chr, String[] args) {
-            short quant = 1;
-            if (args.length > 2 && Util.isNumber(args[args.length - 1])) {
-                quant = Short.parseShort(args[args.length - 1]);
-            }
+    
+@Command(names = {"getitem", "item"}, requiredType = Tester)
+public static class GetItem extends AdminCommand {
+    public static void execute(Char chr, String[] args) {
+        short quant = 1;
+        if (args.length > 2 && Util.isNumber(args[args.length - 1])) {
+            quant = Short.parseShort(args[args.length - 1]);
+        }
 
-            if (Util.isNumber(args[1])) {
-                int id = Integer.parseInt(args[1]);
-                Equip equip = ItemData.getEquipDeepCopy(id, true);
-                if (equip == null) {
-                    Item item = ItemData.getItemDeepCopy(id, true);
-                    if (item == null) {
-                        chr.chatMessage(WorldName, String.format("Could not find an item with id %d", id));
-                        return;
-                    }
-                    item.setQuantity(quant);
-                    chr.addItemToInventory(item);
-                } else {
-                    for (int i = 0; i < quant; i++) {
-                        equip = ItemData.getEquipDeepCopy(id, true);
-                        chr.addItemToInventory(equip);
-                    }
-                }
-            } else {
-                StringBuilder query = new StringBuilder();
-                int size = args.length;
-                if (Util.isNumber(args[size - 1])) {
-                    size--;
-                    quant = Short.parseShort(args[size]);
-                }
-                for (int i = 1; i < size; i++) {
-                    query.append(args[i].toLowerCase()).append(" ");
-                }
-                query = new StringBuilder(query.substring(0, query.length() - 1));
-                Map<Integer, String> map = StringData.getItemStringByName(query.toString(), false);
-                if (map.size() == 0) {
-                    chr.chatMessage(WorldName, "No items found for query " + query);
-                }
-                for (Map.Entry<Integer, String> entry : map.entrySet()) {
-                    int id = entry.getKey();
-                    Item item = ItemData.getEquipDeepCopy(id, true);
-                    if (item != null) {
-                        // If item is equip
-                        Equip equip = (Equip) item;
-                        if (equip.getItemId() < 1000000) {
-                            continue;
-                        }
-                        for (int i = 0; i < quant; i++) {
-                            equip = ItemData.getEquipDeepCopy(id, true);
-                            chr.addItemToInventory(equip);
-                        }
-                        return;
-                    }
-
-                    // if item is not equip
-                    item = ItemData.getItemDeepCopy(id);
-                    if (item == null) {
-                        continue;
-                    }
-                    item.setQuantity(quant);
-                    chr.addItemToInventory(item);
+        if (Util.isNumber(args[1])) {
+            int id = Integer.parseInt(args[1]);
+            Equip equip = ItemData.getEquipDeepCopy(id, false);
+            if (equip == null) {
+                Item item = ItemData.getItemDeepCopy(id, true);
+                if (item == null) {
+                    chr.chatMessage(WorldName, String.format("Could not find an item with id %d", id));
                     return;
                 }
+                item.setQuantity(quant);
+                chr.addItemToInventory(item);
+            } else {
+                for (int i = 0; i < quant; i++) {
+                    equip = ItemData.getEquipDeepCopy(id, false);
+                    chr.addItemToInventory(equip);
+                }
+            }
+        } else {
+            StringBuilder query = new StringBuilder();
+            int size = args.length;
+            if (Util.isNumber(args[size - 1])) {
+                size--;
+                quant = Short.parseShort(args[size]);
+            }
+            for (int i = 1; i < size; i++) {
+                query.append(args[i].toLowerCase()).append(" ");
+            }
+            query = new StringBuilder(query.substring(0, query.length() - 1));
+            Map<Integer, String> map = StringData.getItemStringByName(query.toString(), false);
+            if (map.size() == 0) {
+                chr.chatMessage(WorldName, "No items found for query " + query);
+            }
+            for (Map.Entry<Integer, String> entry : map.entrySet()) {
+                int id = entry.getKey();
+                Item item = ItemData.getEquipDeepCopy(id, false);
+                if (item != null) {
+                    // If item is equip
+                    Equip equip = (Equip) item;
+                    if (equip.getItemId() < 1000000) {
+                        continue;
+                    }
+                    for (int i = 0; i < quant; i++) {
+                        equip = ItemData.getEquipDeepCopy(id, false);
+                        chr.addItemToInventory(equip);
+                    }
+                    return;
+                }
+
+                // if item is not equip
+                item = ItemData.getItemDeepCopy(id);
+                if (item == null) {
+                    continue;
+                }
+                item.setQuantity(quant);
+                chr.addItemToInventory(item);
+                return;
             }
         }
     }
+}
+
 
     @Command(names = {"giveitem"}, requiredType = GameMaster)
     public static class GiveItem extends AdminCommand {
