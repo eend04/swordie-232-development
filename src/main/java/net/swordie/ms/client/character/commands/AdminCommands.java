@@ -1072,9 +1072,17 @@ public static class SpawnHardDarknell3 extends AdminCommand {
     public static class AddItemStat extends AdminCommand {
 
         public static void execute(Char chr, String[] args) {
+            executeForInventory(chr, args, false);
+        }
+
+        private static void executeForInventory(Char chr, String[] args, boolean decorationInventory) {
+            String command = decorationInventory ? "!adddecstat" : "!addstat";
+            String inventoryName = decorationInventory ? "DEC" : "EQP";
+
             if (args.length < 4) {
-                chr.chatMessage("Usage: !addstat <inventory slot> <stat> <amount>");
-                chr.chatMessage("Example: !addstat 1 STR 100");
+                chr.chatMessage("Usage: " + command + " <inventory slot> <stat> <amount>");
+                chr.chatMessage("Example: " + command + " 1 STR 100");
+                chr.chatMessage("Use SLOTS to add remaining upgrade slots.");
                 return;
             }
 
@@ -1085,14 +1093,16 @@ public static class SpawnHardDarknell3 extends AdminCommand {
                 invPosition = Integer.parseInt(args[1]);
                 amount = Integer.parseInt(args[3]);
             } catch (NumberFormatException e) {
-                chr.chatMessage("Slot and amount must be valid numbers.");
+                chr.chatMessage("Inventory slot and amount must be valid numbers.");
                 return;
             }
 
-            Item item = chr.getEquipInventory().getItemBySlot(invPosition);
+            Item item = decorationInventory
+                    ? chr.getDecInventory().getItemBySlot(invPosition)
+                    : chr.getEquipInventory().getItemBySlot(invPosition);
 
             if (!(item instanceof Equip)) {
-                chr.chatMessage("There is no equipment in inventory slot " + invPosition + ".");
+                chr.chatMessage("There is no equipment in " + inventoryName + " inventory slot " + invPosition + ".");
                 return;
             }
 
@@ -1164,9 +1174,18 @@ public static class SpawnHardDarknell3 extends AdminCommand {
                     case "DMG":
                         equip.setDamR(addShort(equip.getDamR(), amount));
                         break;
+                    case "SLOTS":
+                    case "TUC":
+                        short newSlots = addShort(equip.getTuc(), amount);
+                        if (newSlots < 0) {
+                            chr.chatMessage("Remaining upgrade slots cannot be negative.");
+                            return;
+                        }
+                        equip.setTuc(newSlots);
+                        break;
                     default:
                         chr.chatMessage("Unknown stat: " + stat);
-                        chr.chatMessage("Available: STR DEX INT LUK HP MP PAD MAD PDD MDD ACC EVA SPEED JUMP ALLSTAT BOSS IED DAMAGE");
+                        chr.chatMessage("Available: STR DEX INT LUK HP MP PAD MAD PDD MDD ACC EVA SPEED JUMP ALLSTAT BOSS IED DAMAGE SLOTS");
                         return;
                 }
             } catch (IllegalArgumentException e) {
@@ -1178,8 +1197,8 @@ public static class SpawnHardDarknell3 extends AdminCommand {
             equip.updateToChar(chr);
 
             chr.chatMessage(String.format(
-                    "Added %d %s to item %d in inventory slot %d.",
-                    amount, stat, equip.getItemId(), invPosition
+                    "Updated item %d in %s inventory slot %d: %s %+d.",
+                    equip.getItemId(), inventoryName, invPosition, stat, amount
             ));
         }
 
@@ -1204,6 +1223,12 @@ public static class SpawnHardDarknell3 extends AdminCommand {
         }
     }
 
+    @Command(names = {"adddecstat"}, requiredType = Tester)
+    public static class AddDecorationItemStat extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            AddItemStat.executeForInventory(chr, args, true);
+        }
+    }
 
     @Command(names = {"setbonuspotential", "setbpotential", "setbpot"}, requiredType = Tester)
     public static class SetBonusPotential extends AdminCommand {
