@@ -1502,10 +1502,32 @@ public class Field {
             Collections.shuffle(shuffledMobs);
             for (MobGen mg : shuffledMobs) {
                 if (mg.canSpawnOnField(this)) {
-                    mg.spawnMob(buffed);
-                    currentMobs++;
+                    int guaranteedSpawns = (int) Math.floor(GameConstants.MOBGEN_SPAWN_MULTIPLIER);
+                    double fractionalChance = GameConstants.MOBGEN_SPAWN_MULTIPLIER - guaranteedSpawns;
+                    boolean spawnSucceeded = true;
+
+                    // Spawn the guaranteed whole-number portion of the configured multiplier.
+                    for (int i = 0; i < guaranteedSpawns && currentMobs < getInfo().getFixedMobCapacity(); i++) {
+                        if (mg.spawnMob(buffed)) {
+                            currentMobs++;
+                        } else {
+                            spawnSucceeded = false;
+                            break;
+                        }
+                    }
+
+                    // Roll for the fractional portion (e.g. 50% for a 1.5x multiplier).
+                    if (spawnSucceeded
+                            && fractionalChance > 0
+                            && currentMobs < getInfo().getFixedMobCapacity()
+                            && Util.succeedProp((int) Math.round(fractionalChance * 100))) {
+                        if (mg.spawnMob(buffed)) {
+                            currentMobs++;
+                        }
+                    }
+
                     if ((getInfo().getFieldLimit() & FieldOption.NoMobCapacityLimit.getVal()) == 0
-                            && currentMobs > getInfo().getFixedMobCapacity()) {
+                            && currentMobs >= getInfo().getFixedMobCapacity()) {
                         break;
                     }
                 }
