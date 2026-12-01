@@ -198,8 +198,9 @@ public class CharDao implements SworDao<Char> {
                     "petfunckeymap, " +
                     "accid, " +
                     "familiarcodexmanager, " +
+                    "bonusFinalDamage, " +
                     "id " +
-                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         } else {
             query = "UPDATE characters SET " +
                     "guild = ?," +
@@ -223,7 +224,8 @@ public class CharDao implements SworDao<Char> {
                     "quickslotKeys = ?," +
                     "petfunckeymap = ?," +
                     "accid = ?," +
-                    "familiarcodexmanager = ?" +
+                    "familiarcodexmanager = ?," +
+                    "bonusFinalDamage = ?" +
                     " WHERE ID = ?";
         }
         long id = DatabaseManager.executeQuery(query,
@@ -249,6 +251,7 @@ public class CharDao implements SworDao<Char> {
                 InlinedIntArrayConverter.toDbColumn(chr.getPetFuncKeyMap()),
                 account.getId(),
                 chr.getFamiliarCodexManager().getId(),
+                chr.getBonusFinalDamage(),
                 chr.getId()
         );
         if (needsId) {
@@ -322,8 +325,9 @@ public class CharDao implements SworDao<Char> {
                     "quickslotKeys, " +
                     "petfunckeymap, " +
                     "familiarcodexmanager, " +
+                    "bonusFinalDamage, " +
                     "id " +
-                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         } else {
             query = "UPDATE characters SET " +
                     "guild = ?," +
@@ -346,7 +350,8 @@ public class CharDao implements SworDao<Char> {
                     "towerChairs = ?," +
                     "quickslotKeys = ?," +
                     "petfunckeymap = ?," +
-                    "familiarcodexmanager = ?" +
+                    "familiarcodexmanager = ?," +
+                    "bonusFinalDamage = ?" +
                     " WHERE ID = ?";
         }
         long id = DatabaseManager.executeQuery(query,
@@ -371,6 +376,7 @@ public class CharDao implements SworDao<Char> {
                 InlinedIntArrayConverter.toDbColumn(chr.getQuickslotKeys()),
                 InlinedIntArrayConverter.toDbColumn(chr.getPetFuncKeyMap()),
                 chr.getFamiliarCodexManager().getId(),
+                chr.getBonusFinalDamage(),
                 chr.getId()
         );
         if (needsId) {
@@ -420,6 +426,7 @@ public class CharDao implements SworDao<Char> {
             chr.setUserId(resultSet.getInt(alias + ".userid"));
             chr.setGuildId(resultSet.getInt(alias + ".guild"));
             chr.setRewardPoints(resultSet.getInt(alias + ".rewardPoints"));
+            chr.setBonusFinalDamage(resultSet.getInt(alias + ".bonusFinalDamage"));
             chr.setPartyID(resultSet.getInt(alias + ".partyid"));
             chr.setPreviousFieldID(resultSet.getInt(alias + ".previousFieldID"));
             chr.setQuickslotKeys(InlinedIntArrayConverter.fromDbColumn(resultSet.getString(alias + ".quickslotKeys")));
