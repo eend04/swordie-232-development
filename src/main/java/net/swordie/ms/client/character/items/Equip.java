@@ -1800,9 +1800,14 @@ private static final Map<Integer, Integer> UPGRADE_LEVEL_OVERRIDES = Map.ofEntri
         return (short) Math.ceil((getUpgradeLevel() + 1.0) / ItemConstants.EQUIP_FLAME_LEVEL_DIVIDER);
     }
 
+    // Secondaries use the armour flame table, even though isWeapon() classifies them as weapons.
+    private boolean usesWeaponFlameTable() {
+        return ItemConstants.isWeapon(getItemId()) && !ItemConstants.isSecondary(getItemId());
+    }
+
     // Gets ATT bonus by flame tier.
     public short getATTBonus(short tier) {
-        if (ItemConstants.isWeapon(getItemId())) {
+        if (usesWeaponFlameTable()) {
             var baseEquip = ItemData.getEquipInfoById(getItemId());
             final double multipliers[] = baseEquip.isBossReward() ? ItemConstants.WEAPON_FLAME_MULTIPLIER_BOSS_WEAPON : ItemConstants.WEAPON_FLAME_MULTIPLIER;
             int att = Math.max(baseEquip.getiPad(), baseEquip.getiMad());
@@ -1839,8 +1844,8 @@ int maxTier = 7;
             if (flameApplied[stat] ||
                     // no -level flames on equips that will overflow
                     (FlameStat.getByVal(stat) == FlameStat.LevelReduction && getReqLevel() + getiIncReq() < 5) ||
-                    // don't roll boss/td lines on armors
-                    ((FlameStat.getByVal(stat) == FlameStat.BossDamage || FlameStat.getByVal(stat) == FlameStat.Damage) && !ItemConstants.isWeapon(getItemId()))) {
+                    // Boss Damage and Damage are weapon-only; secondaries use the armour flame table.
+                    ((FlameStat.getByVal(stat) == FlameStat.BossDamage || FlameStat.getByVal(stat) == FlameStat.Damage) && !usesWeaponFlameTable())) {
                 continue;
             }
 
