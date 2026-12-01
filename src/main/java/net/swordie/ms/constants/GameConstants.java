@@ -63,7 +63,8 @@ public class GameConstants {
     public static final int GUILD_BASE = 200000301;
     public static final int FOREST_OF_TENACITY = 993001000;
     public static final int DEFAULT_FIELD_MOB_CAPACITY = 42;
-    public static final double DEFAULT_FIELD_MOB_RATE_BY_MOBGEN_COUNT = 1.5;
+    public static final double DEFAULT_FIELD_MOB_RATE_BY_MOBGEN_COUNT = 1.7; // Frenzy-style map capacity multiplier
+    public static final double MOBGEN_SPAWN_MULTIPLIER = 1.5; // Average monsters spawned per eligible MobGen per generation cycle
     public static final int BASE_MOB_RESPAWN_RATE = 2160; // In milliseconds
     public static final double KISHIN_MOB_MULTIPLIER = 1.7;
     public static final double KISHIN_MOB_RATE_MULTIPLIER = 1.7;
