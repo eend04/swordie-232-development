@@ -2179,7 +2179,7 @@ return res.stream()
                 return 15;
             case 1182060: // Ghost Ship Exorcist
             case 1182273: // Sengoku Hakase Badge
-                return 22;
+                return 30;
         }
         return -1;
     }
