@@ -151,6 +151,7 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
             }
 
             chr.setBonusFinalDamage(bonus);
+            chr.applyPersistentFinalDamageStat();
             charDao.saveOrUpdate(chr);
             chr.chatMessage("Your character-wide final damage bonus is now %d%%.", bonus);
         }
