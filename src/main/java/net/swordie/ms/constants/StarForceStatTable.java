@@ -109,7 +109,12 @@ public final class StarForceStatTable {
 
         boolean weapon = ItemConstants.isWeapon(itemId)
                 && !ItemConstants.isSecondary(itemId);
-        boolean badge = ItemConstants.isBadge(itemId);
+        // These slots use the same reduced Star Force stat progression as badges.
+        // This only changes the stat table; it does not alter Star Force eligibility.
+        boolean badge = ItemConstants.isBadge(itemId)
+                || ItemConstants.isPocketItem(itemId)
+                || ItemConstants.isMedal(itemId)
+                || ItemConstants.isEmblem(itemId);
 
         if (weapon) {
             int bracket = getWeaponLevelBracket(reqLevel);
