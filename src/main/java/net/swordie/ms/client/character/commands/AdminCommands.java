@@ -129,6 +129,33 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
 }
 
 
+    @Command(names = {"setfd"}, requiredType = Admin)
+    public static class SetFinalDamage extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            if (args.length < 2) {
+                chr.chatMessage("Usage: !setfd <percent> (use 0 to remove the bonus)");
+                return;
+            }
+
+            final int bonus;
+            try {
+                bonus = Integer.parseInt(args[1]);
+            } catch (NumberFormatException e) {
+                chr.chatMessage("Final damage must be a whole number.");
+                return;
+            }
+
+            if (bonus < 0 || bonus > 1000) {
+                chr.chatMessage("Final damage bonus must be between 0 and 1000.");
+                return;
+            }
+
+            chr.setBonusFinalDamage(bonus);
+            charDao.saveOrUpdate(chr);
+            chr.chatMessage("Your character-wide final damage bonus is now %d%%.", bonus);
+        }
+    }
+
     @Command(names = {"test"}, requiredType = Admin)
     public static class Test extends AdminCommand {
 
