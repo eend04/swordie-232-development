@@ -23,7 +23,7 @@ public final class StarForceStatTable {
     };
 
     /*
-     * Class-stat increases for armor, accessories and badges at stars 16-22.
+     * Class-stat increases for armor and accessories at stars 16-22.
      * Columns: 128-137, 138-149, 150-159, 160-199, 200-249, 250.
      */
     private static final int[][] ARMOR_CLASS_STAT_DELTA = {
@@ -34,6 +34,22 @@ public final class StarForceStatTable {
             {7, 9, 11, 13, 15, 17}, // 20★
             {0, 9, 11, 13, 15, 17}, // 21★
             {0, 9, 11, 13, 15, 17}  // 22★
+    };
+
+    /*
+     * Badge all-stat increases at stars 23-30.
+     * Values are per star and apply equally to STR, DEX, INT and LUK.
+     * Interpolated from +15 at 23★ to +17 at 30★.
+     */
+    private static final int[] BADGE_CLASS_STAT_DELTA = {
+            15, // 23★
+            15, // 24★
+            16, // 25★
+            16, // 26★
+            16, // 27★
+            17, // 28★
+            17, // 29★
+            17  // 30★
     };
 
     /*
@@ -150,11 +166,14 @@ public final class StarForceStatTable {
                 if (star <= 22) {
                     return ARMOR_CLASS_STAT_DELTA[star - 16][bracket];
                 }
+                if (star <= 30) {
+                    return BADGE_CLASS_STAT_DELTA[star - 23];
+                }
                 return null;
             }
 
-            // Badges only receive All Stats in the published table.
-            if (es.isAttackType() && star <= 22) {
+            // Badges receive no ATT/M.ATT from Star Force.
+            if (es.isAttackType() && star <= 30) {
                 return 0;
             }
 
