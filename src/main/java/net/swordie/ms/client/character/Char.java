@@ -171,6 +171,8 @@ public class Char {
 
     private Client client;
     private int rewardPoints;
+    // Persistent character-wide final damage bonus, expressed as percentage points.
+    private int bonusFinalDamage;
 
     private int id;
     private int userId;
@@ -2246,6 +2248,7 @@ public class Char {
      */
     private void initCharData() {
         setOnline(true);
+        applyPersistentFinalDamageStat();
         getTemporaryStatManager().resendLostStatResetPackets();
         initSoulMP();
         Party party = getParty();
@@ -4587,6 +4590,34 @@ public class Char {
 
     public int getTotalStat(BaseStat stat) {
         return (int) getTotalStatAsDouble(stat);
+    }
+
+    private static final int PERSISTENT_FINAL_DAMAGE_SOURCE = 999999999;
+
+    public int getBonusFinalDamage() {
+        return bonusFinalDamage;
+    }
+
+    public void setBonusFinalDamage(int bonusFinalDamage) {
+        this.bonusFinalDamage = bonusFinalDamage;
+    }
+
+    /**
+     * Applies the persistent character-wide final damage bonus through the same
+     * client-recognised temporary-stat path used by final-damage buffs.
+     */
+    public void applyPersistentFinalDamageStat() {
+        TemporaryStatManager tsm = getTemporaryStatManager();
+        Option currentOption = tsm.getOptByCTSAndSkill(IndiePMdR, PERSISTENT_FINAL_DAMAGE_SOURCE);
+
+        if (bonusFinalDamage > 0) {
+            Option option = new Option(bonusFinalDamage, PERSISTENT_FINAL_DAMAGE_SOURCE, 0);
+            tsm.putCharacterStatValue(IndiePMdR, option);
+            tsm.sendSetStatPacket();
+        } else if (currentOption != null) {
+            tsm.removeIndieStat(IndiePMdR, currentOption);
+            tsm.sendResetStatPacket();
+        }
     }
 
     /**
