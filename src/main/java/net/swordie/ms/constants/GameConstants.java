@@ -1421,7 +1421,7 @@ public static int getEquipStatBoost(Equip equip, EnchantStat es, short chuc, int
 
     public static int getEnchantmentValByChuc(Equip equip, EnchantStat es, short chuc, int curAmount) {
         var baseEquip = ItemData.getEquipInfoById(equip.getItemId());
-               if (baseEquip == null || (baseEquip.getTuc() <= 0 && !ItemConstants.isTucIgnoreItem(equip.getItemId()))) {
+        if (baseEquip == null) {
             return 0;
         }
         if (equip.isCash()) { // Custom allow cash item stars
