@@ -1168,7 +1168,7 @@ public class Field {
                     } else {
                         moneyDrop = dropInfo.deepCopy();
                     }
-                    moneyDrop.setMoney((int) (dropInfo.getMoney() * (mesoRate / 100D)));
+                    moneyDrop.setMoney((int) (moneyDrop.getMoney() * (mesoRate / 100D)));
                 }
 
                 drop(moneyDrop != null ? moneyDrop : dropInfo, position, new Position(dropX, dropY), ownerId, explosive, mob);
