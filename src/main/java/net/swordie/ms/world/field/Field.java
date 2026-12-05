@@ -1163,12 +1163,11 @@ public class Field {
                 // Not copying -> original dropinfo will keep increasing in mesos
                 DropInfo moneyDrop = null;
                 if (dropInfo.isMoney()) {
-                    if (mob != null) {
-                        moneyDrop = mob.generateMesoDrop();
-                    } else {
-                        moneyDrop = dropInfo.deepCopy();
-                    }
-                    moneyDrop.setMoney((int) (moneyDrop.getMoney() * (mesoRate / 100D)));
+                    moneyDrop = dropInfo.deepCopy();
+                    double nxMesoMultiplier = mob != null ? mob.getNxMesoMultiplier() : 1D;
+                    moneyDrop.setMoney((int) Math.round(
+                            dropInfo.getMoney() * nxMesoMultiplier * (mesoRate / 100D)
+                    ));
                 }
 
                 drop(moneyDrop != null ? moneyDrop : dropInfo, position, new Position(dropX, dropY), ownerId, explosive, mob);
