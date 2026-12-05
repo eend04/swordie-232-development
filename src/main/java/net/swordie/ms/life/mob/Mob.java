@@ -1351,21 +1351,9 @@ public class Mob extends Life {
         return buffed;
     }
 
-    public DropInfo generateMesoDrop() {
-        // Preserve the old base meso calculation, then apply an additional multiplier
-        // based on the final NX amount (including the existing 3.5x base formula,
-        // random variation, server NX rate, and rune curse modifier).
-        int baseMoney = Math.min(2, getNxDropAmountForDeath());
+    public double getNxMesoMultiplier() {
         int finalNxAmount = getFinalNxDropAmount(getMostDamageChar());
-        double nxMesoMultiplier = Math.max(1D, finalNxAmount / 40000D);
-
-        var drop = new DropInfo(GameConstants.MAX_DROP_CHANCE,
-                (int) Math.round(GameConstants.MIN_MONEY_MULT * baseMoney * nxMesoMultiplier),
-                (int) Math.round(GameConstants.MAX_MONEY_MULT * baseMoney * nxMesoMultiplier)
-        );
-        drop.generateNextDrop();
-
-        return drop;
+        return Math.max(1D, finalNxAmount / 40000D);
     }
 
     public void setSelfDestructionTimer() {
