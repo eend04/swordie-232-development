@@ -1351,9 +1351,13 @@ public class Mob extends Life {
         return buffed;
     }
 
-    public double getNxMesoMultiplier() {
+    public double getNxDropMultiplier() {
         int finalNxAmount = getFinalNxDropAmount(getMostDamageChar());
         return Math.max(1D, finalNxAmount / 40000D);
+    }
+
+    public double getNxMesoMultiplier() {
+        return getNxDropMultiplier();
     }
 
     public void setSelfDestructionTimer() {
