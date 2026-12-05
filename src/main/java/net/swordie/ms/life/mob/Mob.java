@@ -115,6 +115,10 @@ public class Mob extends Life {
     private MobSkill preparedSkillFromAttack;
     private int mobGroupSpawnProgress = 0;
 
+    // Cached once per mob death so NX and meso use the same randomized amount.
+    private Integer nxDropAmountForDeath;
+    private Integer finalNxDropAmountForDeath;
+
     public Mob(int templateId) {
         super(templateId);
         forcedMobStat = new ForcedMobStat();
@@ -1149,6 +1153,21 @@ public class Mob extends Life {
         return Util.getRandom(base, (base + base / 10)) * GameConstants.MOB_NX_RATE; // base + 10% random
     }
 
+    public int getNxDropAmountForDeath() {
+        if (nxDropAmountForDeath == null) {
+            nxDropAmountForDeath = getNxDropAmount();
+        }
+        return nxDropAmountForDeath;
+    }
+
+    public int getFinalNxDropAmount(Char mostDamageChar) {
+        if (finalNxDropAmountForDeath == null) {
+            double runeMulti = RuneStoneFieldModule.getRuneCurseMultiplier(mostDamageChar, getField()) / 100D;
+            finalNxDropAmountForDeath = (int) (getNxDropAmountForDeath() * runeMulti);
+        }
+        return finalNxDropAmountForDeath;
+    }
+
     public void handleDamageReflect(Char chr, int skillID, long totalDamage, boolean isMagicAttack) {
         MobTemporaryStat mts = getTemporaryStat();
         TemporaryStatManager tsm = chr.getTemporaryStatManager();
@@ -1333,11 +1352,16 @@ public class Mob extends Life {
     }
 
     public DropInfo generateMesoDrop() {
-        int baseMoney = Math.min(2, getNxDropAmount());
+        // Preserve the old base meso calculation, then apply an additional multiplier
+        // based on the final NX amount (including the existing 3.5x base formula,
+        // random variation, server NX rate, and rune curse modifier).
+        int baseMoney = Math.min(2, getNxDropAmountForDeath());
+        int finalNxAmount = getFinalNxDropAmount(getMostDamageChar());
+        double nxMesoMultiplier = Math.max(1D, finalNxAmount / 40000D);
 
         var drop = new DropInfo(GameConstants.MAX_DROP_CHANCE,
-                GameConstants.MIN_MONEY_MULT * baseMoney,
-                GameConstants.MAX_MONEY_MULT * baseMoney
+                (int) Math.round(GameConstants.MIN_MONEY_MULT * baseMoney * nxMesoMultiplier),
+                (int) Math.round(GameConstants.MAX_MONEY_MULT * baseMoney * nxMesoMultiplier)
         );
         drop.generateNextDrop();
 
