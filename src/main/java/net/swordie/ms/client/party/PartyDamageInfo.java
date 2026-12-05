@@ -51,7 +51,7 @@ public class PartyDamageInfo {
         double expRate = GameConstants.getPartyExpRateByAttackersAndLeechers(attackers, eligibleMembers.size());
         var giveNx = Util.succeedProp(GameConstants.NX_DROP_CHANCE);
         var runeMulti = RuneStoneFieldModule.getRuneCurseMultiplier(mostDamageChar, mostDamageChar.getField()) / 100D;
-        int nxDropAmount = (int) (mob.getNxDropAmount() * runeMulti);
+        int nxDropAmount = mob.getFinalNxDropAmount(mostDamageChar);
 
         for (Char chr : eligibleMembers) {
             long exp = (long) (totalExp * (0.2 * damageDone.getOrDefault(chr, 0D)
