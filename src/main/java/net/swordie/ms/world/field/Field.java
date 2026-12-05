@@ -1129,9 +1129,19 @@ public class Field {
         //
         for (var dropInfo : dropInfos) {
             //
+            // Apply the mob's NX-based multiplier on top of the existing drop rate.
+            // DropInfo.willDrop handles the normal chance calculation and its 100% cap.
+            //
+            int effectiveDropRate = dropRate;
+            if (mob != null) {
+                effectiveDropRate = (int) Math.min(Integer.MAX_VALUE,
+                        Math.round(dropRate * mob.getNxDropMultiplier()));
+            }
+
+            //
             // if the drop will drop, given the drop chances
             //
-            if (dropInfo.willDrop(dropRate)) {
+            if (dropInfo.willDrop(effectiveDropRate)) {
                 var dropX = x;
                 var dropY = y;
 
