@@ -1322,7 +1322,9 @@ public static class SpawnHardDarknell3 extends AdminCommand {
             int upgradeLevel = equip.getUpgradeLevel();
             int setItemId = equip.getInfo() == null ? 0 : equip.getInfo().getSetItemID();
             short requiredJob = equip.getInfo() == null ? 0 : equip.getInfo().getrJob();
-            BaseStat mainStat = GameConstants.getMainStatForRequiredJob(requiredJob);
+            BaseStat mainStat = requiredJob == 0
+                    ? BaseStat.dex
+                    : GameConstants.getMainStatForRequiredJob(requiredJob);
             double flameScore = equip.getFlameScoreFor(mainStat);
 
             chr.chatMessage(AdminChat, String.format(
