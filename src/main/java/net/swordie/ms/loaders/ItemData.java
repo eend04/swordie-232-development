@@ -82,7 +82,7 @@ public class ItemData {
             ret.setInvType(equipInfo.isCash() ? InvType.DEC : InvType.EQUIP);
             if (randomizeStats) {
                 if (ItemConstants.canEquipHaveFlame(ret)) {
-                    ret.randomizeFlameStats(true);
+                    ret.randomizeFlameStats(true, false);
                 }
                 if (ItemConstants.canEquipHavePotential(ret)) {
                     ItemGrade grade = ItemGrade.None;
