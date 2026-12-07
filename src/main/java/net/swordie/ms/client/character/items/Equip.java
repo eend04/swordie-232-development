@@ -1833,8 +1833,8 @@ private static final Map<Integer, Integer> UPGRADE_LEVEL_OVERRIDES = Map.ofEntri
         var info = getInfo();
 
         long exGradeOption = 0;
-int minTier = obtained ? 5 : 4;
-int maxTier = eternalFlame && !usesWeaponFlameTable() ? 9 : 7;
+        int minTier = obtained ? 5 : 4;
+        int maxTier = eternalFlame && !usesWeaponFlameTable() ? 9 : 7;
         int bonusStats = info.isBossReward() ? 4 : Util.getRandom(4, 4);
         int statsApplied = 0;
         boolean[] flameApplied = new boolean[FlameStat.values().length];
