@@ -1818,10 +1818,11 @@ private static final Map<Integer, Integer> UPGRADE_LEVEL_OVERRIDES = Map.ofEntri
     }
 
     // Randomizes the equip's flame stats.
-    // 'obtained' is true in case the equip has been obtained or has been flamed with an eternal flame.
-    // 'obtained' means that the equip will get higher tier flames.
+    // 'obtained' preserves the existing higher minimum tier for generated/eternal-flamed equipment.
+    // 'eternalFlame' allows tiers 8 and 9 on non-weapon-flame-table equipment.
+    // Actual weapons remain capped at tier 7 until their weapon flame tables are extended.
     // Boss rewards are guaranteed to give 4 bonus stats.
-    public void randomizeFlameStats(boolean obtained) {
+    public void randomizeFlameStats(boolean obtained, boolean eternalFlame) {
         resetFlameStats();
 
         if (!ItemConstants.canEquipHaveFlame(this)) {
@@ -1833,7 +1834,7 @@ private static final Map<Integer, Integer> UPGRADE_LEVEL_OVERRIDES = Map.ofEntri
 
         long exGradeOption = 0;
 int minTier = obtained ? 5 : 4;
-int maxTier = 7;
+int maxTier = eternalFlame && !usesWeaponFlameTable() ? 9 : 7;
         int bonusStats = info.isBossReward() ? 4 : Util.getRandom(4, 4);
         int statsApplied = 0;
         boolean[] flameApplied = new boolean[FlameStat.values().length];
