@@ -79,8 +79,8 @@ public class ItemUpgradeHandler {
 
             if (success) {
                 boolean eternalFlame =
-    flame.getItemId() == ItemConstants.ETERNAL_REBIRTH_FLAME;
-equip.randomizeFlameStats(eternalFlame);
+                        flame.getItemId() == ItemConstants.ETERNAL_REBIRTH_FLAME;
+                equip.randomizeFlameStats(eternalFlame, eternalFlame);
 
                 updateZeroEgoEquipComplete(chr, equip, ePos, true);
             }
