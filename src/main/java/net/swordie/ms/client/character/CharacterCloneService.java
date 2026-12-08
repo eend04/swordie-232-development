@@ -158,7 +158,8 @@ public final class CharacterCloneService {
         if (persisted == null || persisted.getId() != clone.getId()) {
             throw new IllegalStateException("The new character could not be reloaded after saving. Check the database before retrying.");
         }
-        if (persisted.getJob() != SHADE_JOB_ID || persisted.getLevel() != source.getLevel()
+        if (persisted.getAvatarData().getCharacterStat().getCharacterId() != persisted.getId()
+                || persisted.getJob() != SHADE_JOB_ID || persisted.getLevel() != source.getLevel()
                 || persisted.getBonusFinalDamage() != source.getBonusFinalDamage()) {
             throw new IllegalStateException("The saved character did not retain its requested class, level, or final damage value.");
         }
