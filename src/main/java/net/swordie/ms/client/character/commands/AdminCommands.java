@@ -237,6 +237,43 @@ public static class UnlockAllBadges extends AdminCommand {
         }
     }
 
+    @Command(names = {"maxvmatrix", "maxnodes"}, requiredType = Admin)
+    public static class MaxUnequippedVMatrixNodes extends AdminCommand {
+
+        public static void execute(Char chr, String[] args) {
+            int upgraded = 0;
+            int alreadyMaxed = 0;
+            int skippedSpecial = 0;
+
+            for (var mr : chr.getMatrixRecords()) {
+                // Special nodes are not regular levelable V Matrix nodes.
+                if (mr.getIconID() / 10000000 == 3) {
+                    skippedSpecial++;
+                    continue;
+                }
+
+                // Position -1 means the node is stored in the V Matrix, but not equipped.
+                if (!mr.isActive()) {
+                    if (mr.getSlv() < 25 || mr.getExp() != 0) {
+                        mr.setSlv(25);
+                        mr.setExp(0);
+                        upgraded++;
+                    } else {
+                        alreadyMaxed++;
+                    }
+                }
+            }
+
+            // Refresh the complete V Matrix state in the client.
+            chr.write(WvsContext.matrixUpdate(chr, false, 0, 0));
+
+            chr.chatMessage("Maxed %d unequipped V Matrix nodes. %d were already level 25.", upgraded, alreadyMaxed);
+            if (skippedSpecial > 0) {
+                chr.chatMessage("Skipped %d special nodes.", skippedSpecial);
+            }
+        }
+    }
+
     @Command(names = {"packet"}, requiredType = Admin)
     public static class TestPacket extends AdminCommand {
 
