@@ -78,6 +78,10 @@ public final class CharacterCloneService {
         shadeJob.setCharCreationStats(clone);
 
         var cloneStat = clone.getAvatarData().getCharacterStat();
+        cloneStat.setGender(sourceStat.getGender());
+        cloneStat.setSkin(sourceStat.getSkin());
+        cloneStat.setFace(sourceStat.getFace());
+        cloneStat.setHair(sourceStat.getHair());
         cloneStat.setLevel(sourceStat.getLevel());
         cloneStat.setPrevLevel(sourceStat.getLevel());
         cloneStat.setCharismaExp(sourceStat.getCharismaExp());
