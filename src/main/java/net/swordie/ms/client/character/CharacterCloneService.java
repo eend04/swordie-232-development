@@ -40,8 +40,11 @@ public final class CharacterCloneService {
         if (account == null || source == null || newName == null || newName.isBlank()) {
             throw new IllegalArgumentException("Account, source character, and new name are required.");
         }
-        if (!account.hasCharacter(source.getId())) {
+        if (!account.hasCharacter(source.getId()) && account.getCurrentChr() != source) {
             throw new IllegalArgumentException("The source character does not belong to this account.");
+        }
+        if (account.getCharacters().size() >= ServerConstants.MAX_CHARACTERS) {
+            throw new IllegalStateException("This account has reached the character limit.");
         }
         if (account.getCharByName(newName) != null) {
             throw new IllegalArgumentException("A character with that name already exists on this account.");
