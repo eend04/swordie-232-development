@@ -6,6 +6,7 @@ import net.swordie.ms.client.character.hyperstats.HyperStatsManager;
 import net.swordie.ms.client.character.items.Equip;
 import net.swordie.ms.client.character.items.Inventory;
 import net.swordie.ms.client.character.items.Item;
+import net.swordie.ms.client.character.items.ItemOption;
 import net.swordie.ms.client.character.keys.FuncKeyMap;
 import net.swordie.ms.client.character.skills.CoreAura;
 import net.swordie.ms.client.jobs.Job;
@@ -14,6 +15,9 @@ import net.swordie.ms.ServerConstants;
 import net.swordie.ms.constants.GameConstants;
 import net.swordie.ms.loaders.ForbiddenWordsData;
 import net.swordie.ms.enums.InvType;
+import net.swordie.ms.enums.BaseStat;
+import net.swordie.ms.enums.ItemGrade;
+import net.swordie.ms.loaders.ItemData;
 import net.swordie.ms.util.FileTime;
 import net.swordie.orm.dao.CharDao;
 import net.swordie.orm.dao.SworDaoFactory;
@@ -22,6 +26,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 /**
  * Creates an independent Shade character using another character's level,
@@ -190,15 +196,93 @@ public final class CharacterCloneService {
 
         destinationInventory.setSlots(sourceInventory.getSlots());
         for (Item sourceItem : sourceInventory.getItems()) {
-            Item copiedItem = sourceItem instanceof Equip
-                    ? ((Equip) sourceItem).deepCopy()
-                    : sourceItem.deepCopy();
+            Item copiedItem;
+            if (sourceItem instanceof Equip) {
+                Equip copiedEquip = ((Equip) sourceItem).deepCopy();
+                convertShadeEquipStats((Equip) sourceItem, copiedEquip);
+                copiedItem = copiedEquip;
+            } else {
+                copiedItem = sourceItem.deepCopy();
+            }
             destinationInventory.addItem(copiedItem);
         }
 
         if (destinationInventory.getItems().size() != sourceInventory.getItems().size()) {
             throw new IllegalStateException("Could not copy every item in the " + type + " inventory.");
         }
+    }
+
+
+    /**
+     * Converts only the source class's primary/secondary stat rolls for Shade.
+     * The original item is never modified; this method operates on the copied Equip.
+     */
+    private static void convertShadeEquipStats(Equip source, Equip copied) {
+        // Shade uses STR as primary and DEX as secondary. The source character is
+        // DEX-primary / STR-secondary, so exchange only the two flame stat fields.
+        short sourceStr = copied.getfSTR();
+        copied.setfSTR(copied.getfDEX());
+        copied.setfDEX(sourceStr);
+
+        // Potential option index 6 is the anvil/display option, not a rolled line.
+        List<Integer> options = new ArrayList<>(copied.getOptions());
+        for (int i = 0; i < Math.min(6, options.size()); i++) {
+            int optionId = options.get(i);
+            if (optionId == 0) {
+                continue;
+            }
+
+            ItemOption option = ItemData.getItemOptionById(optionId);
+            if (option == null || !hasStat(option, BaseStat.dexR)) {
+                continue;
+            }
+
+            int shadeOptionId = findShadePotentialOption(option);
+            if (shadeOptionId == 0) {
+                throw new IllegalStateException("Could not find a matching STR% potential for option "
+                        + optionId + " on item " + source.getItemId()
+                        + ". Clone cancelled before saving; the source character was not changed.");
+            }
+            options.set(i, shadeOptionId);
+        }
+        copied.setOptions(options);
+    }
+
+    private static boolean hasStat(ItemOption option, BaseStat stat) {
+        return option.getStatValuesPerLevel().values().stream()
+                .anyMatch(values -> values.containsKey(stat));
+    }
+
+    /**
+     * Finds the same potential line with DEX% replaced by STR%, retaining grade,
+     * option type, required level, all other stats, and miscellaneous values.
+     */
+    private static int findShadePotentialOption(ItemOption source) {
+        ItemGrade sourceGrade = ItemGrade.getGradeByOption(source.getId());
+
+        return ItemData.getItemOptions().values().stream()
+                .filter(candidate -> candidate.getId() != source.getId())
+                .filter(candidate -> candidate.getOptionType() == source.getOptionType())
+                .filter(candidate -> candidate.getReqLevel() == source.getReqLevel())
+                .filter(candidate -> ItemGrade.getGradeByOption(candidate.getId()) == sourceGrade)
+                .filter(candidate -> matchesShadeStatValues(source, candidate))
+                .filter(candidate -> candidate.getMiscValuesPerLevel().equals(source.getMiscValuesPerLevel()))
+                .mapToInt(ItemOption::getId)
+                .min()
+                .orElse(0);
+    }
+
+    private static boolean matchesShadeStatValues(ItemOption source, ItemOption candidate) {
+        Map<Integer, Map<BaseStat, Double>> converted = new HashMap<>();
+        for (Map.Entry<Integer, Map<BaseStat, Double>> levelEntry : source.getStatValuesPerLevel().entrySet()) {
+            Map<BaseStat, Double> stats = new HashMap<>(levelEntry.getValue());
+            Double dexPercent = stats.remove(BaseStat.dexR);
+            if (dexPercent != null) {
+                stats.merge(BaseStat.strR, dexPercent, Double::sum);
+            }
+            converted.put(levelEntry.getKey(), stats);
+        }
+        return converted.equals(candidate.getStatValuesPerLevel());
     }
 
     private static NonCombatStatDayLimit copyTraitDayLimit(NonCombatStatDayLimit source) {
