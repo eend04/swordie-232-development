@@ -304,22 +304,46 @@ public final class CharacterCloneService {
                     + source.getItemId() + ". Clone cancelled before saving.");
         }
 
-        List<Integer> matches = ItemData.getEquips().values().stream()
+        List<EquipItemInfo> sameLevel = ItemData.getEquips().values().stream()
                 .filter(candidate -> itemIdFilter.test(candidate.getItemId()))
                 .filter(candidate -> candidate.getrLevel() == sourceInfo.getrLevel())
+                .toList();
+
+        // Prefer the matching set piece. If this is a custom/unset weapon, use
+        // the candidate whose native attack is closest to the source weapon's
+        // native attack, which is a better tier match than item ID ordering.
+        List<EquipItemInfo> candidates = sameLevel.stream()
                 .filter(candidate -> candidate.getSetItemID() == sourceInfo.getSetItemID())
+                .toList();
+        if (candidates.isEmpty()) {
+            candidates = sameLevel;
+        }
+
+        if (candidates.isEmpty()) {
+            throw new IllegalStateException("Could not find a " + description
+                    + " matching source item " + source.getItemId()
+                    + " (required level " + sourceInfo.getrLevel()
+                    + ", set ID " + sourceInfo.getSetItemID()
+                    + "). Clone cancelled before saving.");
+        }
+
+        int closestAttackDifference = candidates.stream()
+                .mapToInt(candidate -> Math.abs(candidate.getiPad() - sourceInfo.getiPad()))
+                .min().orElse(Integer.MAX_VALUE);
+        List<Integer> bestMatches = candidates.stream()
+                .filter(candidate -> Math.abs(candidate.getiPad() - sourceInfo.getiPad()) == closestAttackDifference)
                 .map(EquipItemInfo::getItemId)
                 .toList();
 
-        if (matches.size() != 1) {
+        if (bestMatches.size() != 1) {
             throw new IllegalStateException("Could not uniquely identify a " + description
                     + " matching source item " + source.getItemId()
                     + " (required level " + sourceInfo.getrLevel()
-                    + ", set ID " + sourceInfo.getSetItemID() + "). Found "
-                    + matches.size() + " candidates: " + matches
-                    + ". Clone cancelled before saving.");
+                    + ", set ID " + sourceInfo.getSetItemID()
+                    + ", base attack " + sourceInfo.getiPad() + "). Best candidates: "
+                    + bestMatches + ". Clone cancelled before saving.");
         }
-        return matches.get(0);
+        return bestMatches.get(0);
     }
 
     /**
