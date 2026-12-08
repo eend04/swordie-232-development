@@ -40,7 +40,7 @@ public final class CharacterCloneService {
         if (account == null || source == null || newName == null || newName.isBlank()) {
             throw new IllegalArgumentException("Account, source character, and new name are required.");
         }
-        if (source.getAccount() != account) {
+        if (!account.hasCharacter(source.getId())) {
             throw new IllegalArgumentException("The source character does not belong to this account.");
         }
         if (account.getCharByName(newName) != null) {
