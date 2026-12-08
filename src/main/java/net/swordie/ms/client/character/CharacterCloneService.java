@@ -278,7 +278,7 @@ public final class CharacterCloneService {
     }
 
     private static int findShadeSecondaryId(Equip source) {
-        return 1352957; // Shade Fox Marble
+        return 1353105; // Shade secondary
     }
 
     private static int findShadeWeaponId(Equip source) {
