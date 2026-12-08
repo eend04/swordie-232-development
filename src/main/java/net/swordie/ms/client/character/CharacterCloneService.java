@@ -238,7 +238,8 @@ public final class CharacterCloneService {
                 replacementItemId = findShadeWeaponId(source);
             } else if (source.getBagIndex() == BodyPart.Shield.getVal()) {
                 replacementItemId = findShadeSecondaryId(source);
-            } else if (source.getBagIndex() == BodyPart.Emblem.getVal()
+            } else if ((source.getBagIndex() == BodyPart.Emblem.getVal()
+                    || source.getBagIndex() == BodyPart.Emblem_OLD.getVal())
                     && ItemConstants.isEmblem(source.getItemId())) {
                 replacementItemId = getShadeEmblemId(source.getItemId());
             }
