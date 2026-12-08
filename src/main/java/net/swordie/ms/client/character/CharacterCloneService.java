@@ -54,7 +54,7 @@ public final class CharacterCloneService {
         CoreAura previousCoreAura = account.getCoreAura();
 
         Char clone = new Char(account, newName, 0, 0, SHADE_JOB_ID, (short) 0,
-                sourceStat.getGender(), sourceStat.getSkin(), sourceStat.getFace(),
+                (byte) sourceStat.getGender(), (byte) sourceStat.getSkin(), sourceStat.getFace(),
                 sourceStat.getHair(), new int[0]);
 
         // Char's normal constructor replaces the account's CoreAura. Character creation
