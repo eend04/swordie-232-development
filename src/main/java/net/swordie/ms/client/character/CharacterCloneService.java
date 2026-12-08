@@ -20,7 +20,6 @@ import net.swordie.ms.enums.InvType;
 import net.swordie.ms.enums.BaseStat;
 import net.swordie.ms.enums.ItemGrade;
 import net.swordie.ms.loaders.ItemData;
-import net.swordie.ms.loaders.containerclasses.EquipItemInfo;
 import net.swordie.ms.util.FileTime;
 import net.swordie.orm.dao.CharDao;
 import net.swordie.orm.dao.SworDaoFactory;
@@ -65,13 +64,6 @@ public final class CharacterCloneService {
         }
         if (charDao.getByNameAndWorld(newName, account.getWorldId()) != null) {
             throw new IllegalArgumentException("That character name is already in use in this world.");
-        }
-
-        // Ensure the complete equipment catalog is available when resolving the
-        // equivalent Shade Knuckle and Fox Marble by level/set.
-        Map<Integer, EquipItemInfo> allEquipInfo = ItemData.loadAllEquipFromFile();
-        if (allEquipInfo == null || allEquipInfo.isEmpty()) {
-            throw new IllegalStateException("Could not load the equipment catalog; clone cancelled before saving.");
         }
 
         var sourceStat = source.getAvatarData().getCharacterStat();
@@ -286,70 +278,16 @@ public final class CharacterCloneService {
     }
 
     private static int findShadeSecondaryId(Equip source) {
-        EquipItemInfo sourceInfo = ItemData.getEquipInfoById(source.getItemId());
-        return findShadeEquivalentId(source, sourceInfo, itemId -> itemId / 100 == 13531,
-                "Shade secondary");
+        return 1352957; // Shade Fox Marble
     }
 
     private static int findShadeWeaponId(Equip source) {
-        EquipItemInfo sourceInfo = ItemData.getEquipInfoById(source.getItemId());
-        return findShadeEquivalentId(source, sourceInfo, itemId -> itemId / 10000 == 148,
-                "Shade Knuckle");
-    }
-
-    private static int findShadeEquivalentId(Equip source, EquipItemInfo sourceInfo,
-                                             java.util.function.IntPredicate itemIdFilter, String description) {
-        if (sourceInfo == null) {
-            throw new IllegalStateException("Could not read equipment data for source item "
-                    + source.getItemId() + ". Clone cancelled before saving.");
-        }
-
-        List<EquipItemInfo> sameLevel = ItemData.getEquips().values().stream()
-                .filter(candidate -> itemIdFilter.test(candidate.getItemId()))
-                .filter(candidate -> candidate.getrLevel() == sourceInfo.getrLevel())
-                .toList();
-
-        // Prefer the matching set piece. If this is a custom/unset weapon, use
-        // the candidate whose native attack is closest to the source weapon's
-        // native attack, which is a better tier match than item ID ordering.
-        List<EquipItemInfo> candidates = sameLevel.stream()
-                .filter(candidate -> candidate.getSetItemID() == sourceInfo.getSetItemID())
-                .toList();
-        if (candidates.isEmpty()) {
-            candidates = sameLevel;
-        }
-
-        if (candidates.isEmpty()) {
-            throw new IllegalStateException("Could not find a " + description
-                    + " matching source item " + source.getItemId()
-                    + " (required level " + sourceInfo.getrLevel()
-                    + ", set ID " + sourceInfo.getSetItemID()
-                    + "). Clone cancelled before saving.");
-        }
-
-        int closestAttackDifference = candidates.stream()
-                .mapToInt(candidate -> Math.abs(candidate.getiPad() - sourceInfo.getiPad()))
-                .min().orElse(Integer.MAX_VALUE);
-        List<Integer> bestMatches = candidates.stream()
-                .filter(candidate -> Math.abs(candidate.getiPad() - sourceInfo.getiPad()) == closestAttackDifference)
-                .map(EquipItemInfo::getItemId)
-                .toList();
-
-        if (bestMatches.size() != 1) {
-            throw new IllegalStateException("Could not uniquely identify a " + description
-                    + " matching source item " + source.getItemId()
-                    + " (required level " + sourceInfo.getrLevel()
-                    + ", set ID " + sourceInfo.getSetItemID()
-                    + ", base attack " + sourceInfo.getiPad() + "). Best candidates: "
-                    + bestMatches + ". Clone cancelled before saving.");
-        }
-        return bestMatches.get(0);
+        return 1482189; // Sweetwater Knuckle
     }
 
     /**
      * Mitra's Rage emblems are class-specific. Shade is a Pirate, so use the
-     * Pirate version. Other emblem families are not class-specific in this
-     * mapping and retain their original ID.
+     * Pirate version. Other emblem families retain their original item ID.
      */
     private static int getShadeEmblemId(int sourceItemId) {
         if (sourceItemId >= 1190555 && sourceItemId <= 1190559) {
