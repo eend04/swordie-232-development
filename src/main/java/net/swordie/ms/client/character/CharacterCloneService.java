@@ -130,7 +130,10 @@ public final class CharacterCloneService {
         cloneStat.setCharacterIdForLog(clone.getId());
         cloneStat.setWorldIdForLog(account.getWorldId());
 
-        account.addCharacter(clone);
+        // The constructor already assigned the account. Add directly to the character
+        // collection so Account.addCharacter() does not rebind the shared trunk to this
+        // newly created character while the source character is still online.
+        account.getCharacters().add(clone);
         charDao.saveOrUpdate(clone);
 
         return clone;
