@@ -149,7 +149,35 @@ public final class CharacterCloneService {
         account.getCharacters().add(clone);
         charDao.saveOrUpdate(clone);
 
+        verifyPersistedClone(account, source, clone);
         return clone;
+    }
+
+    private static void verifyPersistedClone(Account account, Char source, Char clone) {
+        Char persisted = charDao.getByNameAndWorld(clone.getName(), account.getWorldId());
+        if (persisted == null || persisted.getId() != clone.getId()) {
+            throw new IllegalStateException("The new character could not be reloaded after saving. Check the database before retrying.");
+        }
+        if (persisted.getJob() != SHADE_JOB_ID || persisted.getLevel() != source.getLevel()
+                || persisted.getBonusFinalDamage() != source.getBonusFinalDamage()) {
+            throw new IllegalStateException("The saved character did not retain its requested class, level, or final damage value.");
+        }
+
+        for (InvType type : Arrays.asList(InvType.EQUIPPED, InvType.EQUIP, InvType.CONSUME,
+                InvType.ETC, InvType.INSTALL, InvType.DEC)) {
+            int expected = clone.getInventoryByType(type).getItems().size();
+            int actual = persisted.getInventoryByType(type).getItems().size();
+            if (actual != expected) {
+                throw new IllegalStateException("The saved " + type + " inventory did not reload with the expected item count.");
+            }
+        }
+
+        if (!persisted.getCashInventory().getItems().isEmpty()
+                || !persisted.getSkills().isEmpty()
+                || !persisted.getMatrixRecords().isEmpty()
+                || !persisted.getHyperStatsManager().getHyperStatSkills().isEmpty()) {
+            throw new IllegalStateException("The saved character contains data that was supposed to start empty.");
+        }
     }
 
     private static void copyInventory(Char source, Char destination, InvType type) {
