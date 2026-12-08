@@ -1754,9 +1754,11 @@ private static final Map<Integer, Integer> UPGRADE_LEVEL_OVERRIDES = Map.ofEntri
 
 		// marksman secondary
 		Map.entry(1352276, 200), // Princess No's Wreath
+		Map.entry(1353105, 200), // Princess No's Marble
 		
         // Sweetwater weapons
         Map.entry(1462213, 249), // Sweetwater Crossbow (temporary level 249)
+        Map.entry(1482189, 249), // Sweetwater knuckle (temporary level 249)
 
 		// outlaw heart > total control
         Map.entry(1672069, 200), // outlaw heart
