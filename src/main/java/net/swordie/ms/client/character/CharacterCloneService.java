@@ -80,9 +80,9 @@ public final class CharacterCloneService {
         clone.setBonusFinalDamage(source.getBonusFinalDamage());
 
         // Initialise Shade's normal base creation stats while the new character is
-        // still level 1. This avoids level-triggered quest side effects in Job constructors.
+        // still level 1. This mirrors LoginHandler's creation flow and avoids triggering
+        // level-based quest logic before the clone is saved.
         Job shadeJob = JobManager.getJobById((short) SHADE_JOB_ID, clone);
-        clone.setJobHandler(shadeJob);
         shadeJob.setCharCreationStats(clone);
 
         var cloneStat = clone.getAvatarData().getCharacterStat();
