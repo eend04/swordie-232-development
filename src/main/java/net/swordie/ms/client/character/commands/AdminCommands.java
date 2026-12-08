@@ -4375,9 +4375,8 @@ public static class GetItem extends AdminCommand {
             }
 
             Account account = chr.getAccount();
-            Char source = account.getCurrentChr() != null
-                    && account.getCurrentChr().getName().equalsIgnoreCase(args[1])
-                    ? account.getCurrentChr()
+            Char source = chr.getName().equalsIgnoreCase(args[1])
+                    ? chr
                     : account.getCharByName(args[1]);
             if (source == null) {
                 chr.chatMessage(AdminChat, "Could not find source character %s on this account.", args[1]);
