@@ -4,6 +4,7 @@ import net.swordie.ms.client.Account;
 import net.swordie.ms.client.character.avatar.AvatarLook;
 import net.swordie.ms.client.character.hyperstats.HyperStatsManager;
 import net.swordie.ms.client.character.items.Equip;
+import net.swordie.ms.client.character.items.BodyPart;
 import net.swordie.ms.client.character.items.Inventory;
 import net.swordie.ms.client.character.items.Item;
 import net.swordie.ms.client.character.items.ItemOption;
@@ -13,11 +14,13 @@ import net.swordie.ms.client.jobs.Job;
 import net.swordie.ms.client.jobs.JobManager;
 import net.swordie.ms.ServerConstants;
 import net.swordie.ms.constants.GameConstants;
+import net.swordie.ms.constants.ItemConstants;
 import net.swordie.ms.loaders.ForbiddenWordsData;
 import net.swordie.ms.enums.InvType;
 import net.swordie.ms.enums.BaseStat;
 import net.swordie.ms.enums.ItemGrade;
 import net.swordie.ms.loaders.ItemData;
+import net.swordie.ms.loaders.containerclasses.EquipItemInfo;
 import net.swordie.ms.util.FileTime;
 import net.swordie.orm.dao.CharDao;
 import net.swordie.orm.dao.SworDaoFactory;
@@ -198,8 +201,9 @@ public final class CharacterCloneService {
         for (Item sourceItem : sourceInventory.getItems()) {
             Item copiedItem;
             if (sourceItem instanceof Equip) {
-                Equip copiedEquip = ((Equip) sourceItem).deepCopy();
-                convertShadeEquipStats((Equip) sourceItem, copiedEquip);
+                Equip sourceEquip = (Equip) sourceItem;
+                Equip copiedEquip = createShadeEquipCopy(sourceEquip, type);
+                convertShadeEquipStats(sourceEquip, copiedEquip);
                 copiedItem = copiedEquip;
             } else {
                 copiedItem = sourceItem.deepCopy();
@@ -212,6 +216,115 @@ public final class CharacterCloneService {
         }
     }
 
+
+    /**
+     * Copies an equip, replacing Shade's class-specific weapon, secondary, and
+     * emblem with compatible item IDs. All other equipment retains its original ID.
+     */
+    private static Equip createShadeEquipCopy(Equip source, InvType inventoryType) {
+        int replacementItemId = source.getItemId();
+
+        // Only equipped-slot items are class-slot replacements. Items sitting in
+        // the normal Equip inventory are copied exactly as they were.
+        if (inventoryType == InvType.EQUIPPED) {
+            if (source.getBagIndex() == BodyPart.Weapon.getVal()) {
+                replacementItemId = findShadeWeaponId(source);
+            } else if (source.getBagIndex() == BodyPart.Shield.getVal()) {
+                replacementItemId = findShadeSecondaryId(source);
+            } else if (source.getBagIndex() == BodyPart.Emblem.getVal()
+                    && ItemConstants.isEmblem(source.getItemId())) {
+                replacementItemId = getShadeEmblemId(source.getItemId());
+            }
+        }
+
+        if (replacementItemId == source.getItemId()) {
+            return source.deepCopy();
+        }
+
+        Equip replacement = ItemData.getEquipDeepCopy(replacementItemId, false);
+        if (replacement == null) {
+            throw new IllegalStateException("Could not load Shade replacement item " + replacementItemId
+                    + " for source item " + source.getItemId() + ". Clone cancelled before saving.");
+        }
+
+        // Retain the source item's identity/ownership metadata, but keep the
+        // replacement item's native base stats and item ID.
+        replacement.setBagIndex(source.getBagIndex());
+        replacement.setQuantity(source.getQuantity());
+        replacement.setOwner(source.getOwner());
+        replacement.setDateExpire(source.getDateExpire() == null ? null : source.getDateExpire().deepCopy());
+        replacement.setInvType(source.getInvType());
+        replacement.setType(source.getType());
+        replacement.setCash(source.isCash());
+        replacement.setSerialNumber(source.getSerialNumber());
+        replacement.setTitle(source.getTitle());
+        replacement.setPrevBonusExpRate(source.getPrevBonusExpRate());
+        replacement.setDurability(source.getDurability());
+        replacement.setDurabilityMax(source.getDurabilityMax());
+        replacement.setiReduceReq(source.getiReduceReq());
+        replacement.setCuttable(source.getCuttable());
+        replacement.setHyperUpgrade(source.getHyperUpgrade());
+        replacement.setItemState(source.getItemState());
+        replacement.setSpecialGrade(source.getSpecialGrade());
+        replacement.setTradeBlock(source.isTradeBlock());
+        replacement.setEquipTradeBlock(source.isEquipTradeBlock());
+
+        // This transfers potential, bonus potential, sockets, soul, flames,
+        // scrolling, Star Force count, and the corresponding upgrade stat deltas.
+        // copyScrollStatsFrom calculates the source's upgrade delta relative to its
+        // own base item, then applies that delta to the replacement's native base.
+        replacement.copySecondaryStatsFrom(source);
+        return replacement;
+    }
+
+    private static int findShadeSecondaryId(Equip source) {
+        EquipItemInfo sourceInfo = ItemData.getEquipInfoById(source.getItemId());
+        return findShadeEquivalentId(source, sourceInfo, itemId -> itemId / 100 == 13531,
+                "Shade secondary");
+    }
+
+    private static int findShadeWeaponId(Equip source) {
+        EquipItemInfo sourceInfo = ItemData.getEquipInfoById(source.getItemId());
+        return findShadeEquivalentId(source, sourceInfo, itemId -> itemId / 10000 == 148,
+                "Shade Knuckle");
+    }
+
+    private static int findShadeEquivalentId(Equip source, EquipItemInfo sourceInfo,
+                                             java.util.function.IntPredicate itemIdFilter, String description) {
+        if (sourceInfo == null) {
+            throw new IllegalStateException("Could not read equipment data for source item "
+                    + source.getItemId() + ". Clone cancelled before saving.");
+        }
+
+        List<Integer> matches = ItemData.getEquips().values().stream()
+                .filter(candidate -> itemIdFilter.test(candidate.getItemId()))
+                .filter(candidate -> candidate.getrLevel() == sourceInfo.getrLevel())
+                .filter(candidate -> candidate.getSetItemID() == sourceInfo.getSetItemID())
+                .map(EquipItemInfo::getItemId)
+                .toList();
+
+        if (matches.size() != 1) {
+            throw new IllegalStateException("Could not uniquely identify a " + description
+                    + " matching source item " + source.getItemId()
+                    + " (required level " + sourceInfo.getrLevel()
+                    + ", set ID " + sourceInfo.getSetItemID() + "). Found "
+                    + matches.size() + " candidates: " + matches
+                    + ". Clone cancelled before saving.");
+        }
+        return matches.get(0);
+    }
+
+    /**
+     * Mitra's Rage emblems are class-specific. Shade is a Pirate, so use the
+     * Pirate version. Other emblem families are not class-specific in this
+     * mapping and retain their original ID.
+     */
+    private static int getShadeEmblemId(int sourceItemId) {
+        if (sourceItemId >= 1190555 && sourceItemId <= 1190559) {
+            return 1190559; // Mitra's Rage: Pirate
+        }
+        return sourceItemId;
+    }
 
     /**
      * Converts only the source class's primary/secondary stat rolls for Shade.
