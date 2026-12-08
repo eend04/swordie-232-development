@@ -233,7 +233,7 @@ public final class CharacterCloneService {
             }
 
             ItemOption option = ItemData.getItemOptionById(optionId);
-            if (option == null || !hasStat(option, BaseStat.dexR)) {
+            if (option == null || !hasDexPercentToConvert(option)) {
                 continue;
             }
 
@@ -248,9 +248,21 @@ public final class CharacterCloneService {
         copied.setOptions(options);
     }
 
-    private static boolean hasStat(ItemOption option, BaseStat stat) {
-        return option.getStatValuesPerLevel().values().stream()
-                .anyMatch(values -> values.containsKey(stat));
+    private static boolean hasDexPercentToConvert(ItemOption option) {
+        return option.getStatValuesPerLevel().values().stream().anyMatch(values -> {
+            if (!values.containsKey(BaseStat.dexR)) {
+                return false;
+            }
+
+            // All-stat potentials are loaded as four separate percentage stats
+            // (STR%, DEX%, INT%, LUK%). They contain dexR too, but must remain
+            // untouched when cloning a DEX character to Shade.
+            boolean isAllStat = values.containsKey(BaseStat.allStatR)
+                    || (values.containsKey(BaseStat.strR)
+                    && values.containsKey(BaseStat.intR)
+                    && values.containsKey(BaseStat.lukR));
+            return !isAllStat;
+        });
     }
 
     /**
