@@ -67,6 +67,13 @@ public final class CharacterCloneService {
             throw new IllegalArgumentException("That character name is already in use in this world.");
         }
 
+        // Ensure the complete equipment catalog is available when resolving the
+        // equivalent Shade Knuckle and Fox Marble by level/set.
+        Map<Integer, EquipItemInfo> allEquipInfo = ItemData.loadAllEquipFromFile();
+        if (allEquipInfo == null || allEquipInfo.isEmpty()) {
+            throw new IllegalStateException("Could not load the equipment catalog; clone cancelled before saving.");
+        }
+
         var sourceStat = source.getAvatarData().getCharacterStat();
         CoreAura previousCoreAura = account.getCoreAura();
 
