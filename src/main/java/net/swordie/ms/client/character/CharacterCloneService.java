@@ -224,6 +224,11 @@ public final class CharacterCloneService {
         copied.setfSTR(copied.getfDEX());
         copied.setfDEX(sourceStr);
 
+        // The client uses exGradeOption to determine which green flame lines
+        // to display. Swapping the stored stat totals alone is not sufficient:
+        // the encoded flame roll types must be swapped as well.
+        copied.setExGradeOption(swapShadeFlameOptionTypes(copied.getExGradeOption()));
+
         // Potential option index 6 is the anvil/display option, not a rolled line.
         List<Integer> options = new ArrayList<>(copied.getOptions());
         for (int i = 0; i < Math.min(6, options.size()); i++) {
@@ -246,6 +251,43 @@ public final class CharacterCloneService {
             options.set(i, shadeOptionId);
         }
         copied.setOptions(options);
+    }
+
+    /**
+     * Swaps DEX-based flame roll identities to their STR-based equivalents.
+     * exGradeOption stores up to four [type, tier] pairs in base-1000 chunks.
+     * The client reads these identities for the green flame tooltip lines.
+     */
+    private static long swapShadeFlameOptionTypes(long exGradeOption) {
+        long converted = 0;
+        long remaining = exGradeOption;
+        long placeValue = 1;
+
+        for (int i = 0; i < 4 && remaining > 0; i++) {
+            int encoded = (int) (remaining % 1000);
+            remaining /= 1000;
+
+            int type = encoded / 10;
+            int tier = encoded % 10;
+            int swappedType = switch (type) {
+                case 0 -> 1; // STR -> DEX
+                case 1 -> 0; // DEX -> STR
+                case 5 -> 7; // STR+INT -> DEX+INT
+                case 6 -> 8; // STR+LUK -> DEX+LUK
+                case 7 -> 5; // DEX+INT -> STR+INT
+                case 8 -> 6; // DEX+LUK -> STR+LUK
+                default -> type; // dual STR+DEX and unrelated rolls stay unchanged
+            };
+
+            converted += (swappedType * 10L + tier) * placeValue;
+            placeValue *= 1000;
+        }
+
+        // Preserve any unexpected higher-order data rather than discarding it.
+        if (remaining > 0) {
+            converted += remaining * placeValue;
+        }
+        return converted;
     }
 
     private static boolean hasDexPercentToConvert(ItemOption option) {
