@@ -1,0 +1,172 @@
+package net.swordie.ms.client.character;
+
+import net.swordie.ms.client.Account;
+import net.swordie.ms.client.character.avatar.AvatarLook;
+import net.swordie.ms.client.character.hyperstats.HyperStatsManager;
+import net.swordie.ms.client.character.info.*;
+import net.swordie.ms.client.character.items.Equip;
+import net.swordie.ms.client.character.items.Inventory;
+import net.swordie.ms.client.character.items.Item;
+import net.swordie.ms.client.character.keys.FuncKeyMap;
+import net.swordie.ms.client.character.skills.CoreAura;
+import net.swordie.ms.client.character.skills.vmatrix.MatrixRecord;
+import net.swordie.ms.client.jobs.Job;
+import net.swordie.ms.client.jobs.JobManager;
+import net.swordie.ms.constants.ServerConstants;
+import net.swordie.ms.enums.InvType;
+import net.swordie.ms.util.FileTime;
+import net.swordie.orm.dao.CharDao;
+import net.swordie.orm.dao.SworDaoFactory;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+
+/**
+ * Creates an independent Shade character using another character's level,
+ * appearance, traits, equipment and ordinary inventory contents.
+ *
+ * This intentionally does not copy quests, AP/SP, cash inventory, skills,
+ * hyper-stat allocations, V Matrix nodes, or custom milestone progress.
+ */
+public final class CharacterCloneService {
+
+    private static final int SHADE_JOB_ID = 2512;
+    private static final CharDao charDao = (CharDao) SworDaoFactory.getByClass(Char.class);
+
+    private CharacterCloneService() {
+    }
+
+    public static Char cloneAsShade(Account account, Char source, String newName) {
+        if (account == null || source == null || newName == null || newName.isBlank()) {
+            throw new IllegalArgumentException("Account, source character, and new name are required.");
+        }
+        if (source.getAccount() != account) {
+            throw new IllegalArgumentException("The source character does not belong to this account.");
+        }
+        if (account.getCharByName(newName) != null) {
+            throw new IllegalArgumentException("A character with that name already exists on this account.");
+        }
+        if (charDao.getByNameAndWorld(newName, account.getWorldId()) != null) {
+            throw new IllegalArgumentException("That character name is already in use in this world.");
+        }
+
+        var sourceStat = source.getAvatarData().getCharacterStat();
+        CoreAura previousCoreAura = account.getCoreAura();
+
+        Char clone = new Char(account, newName, 0, 0, SHADE_JOB_ID, (short) 0,
+                sourceStat.getGender(), sourceStat.getSkin(), sourceStat.getFace(),
+                sourceStat.getHair(), new int[0]);
+
+        // Char's normal constructor replaces the account's CoreAura. Character creation
+        // must not change this account-wide value.
+        account.setCoreAura(previousCoreAura);
+
+        // The constructor does not attach the DEC inventory to its owning Char.
+        clone.setDecInventory(clone.getDecInventory());
+
+        AvatarLook copiedLook = source.getAvatarData().getAvatarLook().deepCopy();
+        copiedLook.setJob(SHADE_JOB_ID);
+        clone.getAvatarData().setAvatarLook(copiedLook);
+
+        clone.setUserId(source.getUserId());
+        clone.setBonusFinalDamage(source.getBonusFinalDamage());
+
+        // Initialise Shade's normal base creation stats while the new character is
+        // still level 1. This avoids level-triggered quest side effects in Job constructors.
+        Job shadeJob = JobManager.getJobById((short) SHADE_JOB_ID, clone);
+        clone.setJobHandler(shadeJob);
+        shadeJob.setCharCreationStats(clone);
+
+        var cloneStat = clone.getAvatarData().getCharacterStat();
+        cloneStat.setLevel(sourceStat.getLevel());
+        cloneStat.setPrevLevel(sourceStat.getLevel());
+        cloneStat.setCharismaExp(sourceStat.getCharismaExp());
+        cloneStat.setInsightExp(sourceStat.getInsightExp());
+        cloneStat.setWillExp(sourceStat.getWillExp());
+        cloneStat.setCraftExp(sourceStat.getCraftExp());
+        cloneStat.setSenseExp(sourceStat.getSenseExp());
+        cloneStat.setCharmExp(sourceStat.getCharmExp());
+        cloneStat.setNonCombatStatDayLimit(copyTraitDayLimit(sourceStat.getNonCombatStatDayLimit()));
+
+        // The creation routine gives starter potions. The clone should receive only
+        // the source character's selected inventories, so clear those starter items.
+        for (Inventory inventory : clone.getInventories()) {
+            inventory.getItems().clear();
+        }
+
+        copyInventory(source, clone, InvType.EQUIPPED);
+        copyInventory(source, clone, InvType.EQUIP);
+        copyInventory(source, clone, InvType.CONSUME);
+        copyInventory(source, clone, InvType.ETC);
+        copyInventory(source, clone, InvType.INSTALL);
+        copyInventory(source, clone, InvType.DEC);
+
+        // Keep all skill and progression managers fresh and empty.
+        clone.setSkills(new HashSet<>());
+        clone.setMatrixRecords(new HashSet<>());
+        clone.setHyperStatsManager(new HyperStatsManager());
+        clone.getHyperStatsManager().setHyperStatSkills(new ArrayList<>());
+
+        // Fresh character defaults, matching the normal character-creation flow.
+        clone.setFuncKeyMap(new ArrayList<>(List.of(FuncKeyMap.getDefaultMapping(0))));
+        clone.setQuickslotKeys(Arrays.asList(42, 82, 71, 73, 29, 83, 79, 81, 2, 3, 4, 5, 16, 17, 18, 19, 6, 7, 8, 9, 20,
+                30, 31, 32, 10, 11, 33, 34, 37, 38, 49, 50));
+        clone.setLocation(ServerConstants.MAX_CHARACTERS);
+
+        // First save creates the character and all independent inventory/item rows.
+        charDao.saveOrUpdate(account, clone);
+        if (clone.getId() == 0) {
+            throw new IllegalStateException("The character record was not created; check the server log.");
+        }
+
+        cloneStat.setCharacterId(clone.getId());
+        cloneStat.setCharacterIdForLog(clone.getId());
+        cloneStat.setWorldIdForLog(account.getWorldId());
+
+        account.addCharacter(clone);
+        charDao.saveOrUpdate(clone);
+
+        return clone;
+    }
+
+    private static void copyInventory(Char source, Char destination, InvType type) {
+        Inventory sourceInventory = source.getInventoryByType(type);
+        Inventory destinationInventory = destination.getInventoryByType(type);
+        if (sourceInventory == null || destinationInventory == null) {
+            return;
+        }
+
+        destinationInventory.setSlots(sourceInventory.getSlots());
+        for (Item sourceItem : sourceInventory.getItems()) {
+            Item copiedItem = sourceItem instanceof Equip
+                    ? ((Equip) sourceItem).deepCopy()
+                    : sourceItem.deepCopy();
+            destinationInventory.addItem(copiedItem);
+        }
+
+        if (destinationInventory.getItems().size() != sourceInventory.getItems().size()) {
+            throw new IllegalStateException("Could not copy every item in the " + type + " inventory.");
+        }
+    }
+
+    private static NonCombatStatDayLimit copyTraitDayLimit(NonCombatStatDayLimit source) {
+        if (source == null) {
+            return new NonCombatStatDayLimit((short) 0, (short) 0, (byte) 0,
+                    (short) 0, (short) 0, (short) 0, (short) 0, FileTime.fromType(FileTime.Type.ZERO_TIME));
+        }
+
+        FileTime lastUpdate = source.getLastUpdateCharmByCashPR();
+        return new NonCombatStatDayLimit(
+                source.getCharisma(),
+                source.getCharm(),
+                source.getCharmByCashPR(),
+                source.getInsight(),
+                source.getWill(),
+                source.getCraft(),
+                source.getSense(),
+                lastUpdate == null ? null : lastUpdate.deepCopy()
+        );
+    }
+}
