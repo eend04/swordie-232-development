@@ -12,6 +12,7 @@ import net.swordie.ms.client.jobs.Job;
 import net.swordie.ms.client.jobs.JobManager;
 import net.swordie.ms.ServerConstants;
 import net.swordie.ms.constants.GameConstants;
+import net.swordie.ms.loaders.ForbiddenWordsData;
 import net.swordie.ms.enums.InvType;
 import net.swordie.ms.util.FileTime;
 import net.swordie.orm.dao.CharDao;
@@ -46,6 +47,9 @@ public final class CharacterCloneService {
         }
         if (account.getCharacters().size() >= ServerConstants.MAX_CHARACTERS) {
             throw new IllegalStateException("This account has reached the character limit.");
+        }
+        if (!GameConstants.isValidName(newName) || ForbiddenWordsData.isForbiddenIGN(newName)) {
+            throw new IllegalArgumentException("The requested character name is invalid or forbidden.");
         }
         if (account.getCharByName(newName) != null) {
             throw new IllegalArgumentException("A character with that name already exists on this account.");
