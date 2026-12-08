@@ -5,6 +5,7 @@ import net.swordie.ms.ServerConstants;
 import net.swordie.ms.client.Account;
 import net.swordie.ms.client.User;
 import net.swordie.ms.client.character.Char;
+import net.swordie.ms.client.character.CharacterCloneService;
 import net.swordie.ms.client.character.FirstEnterReward;
 import net.swordie.ms.client.character.items.BodyPart;
 import net.swordie.ms.client.character.items.Equip;
@@ -4361,6 +4362,33 @@ public static class GetItem extends AdminCommand {
             if (SSBConstants.getCurrentSSBInfo() == null) {
                 SSBConstants.CURRENT_SSB = currentSsb;
                 chr.chatMessage("Invalid SSB num (%d)! Put it back to %d.", newSsb, currentSsb);
+            }
+        }
+    }
+
+    @Command(names = {"cloneshade", "shadeclone"}, requiredType = Admin)
+    public static class CloneShade extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            if (args.length < 3) {
+                chr.chatMessage(AdminChat, "Usage: !cloneshade <sourceCharacterName> <newCharacterName>");
+                return;
+            }
+
+            Account account = chr.getAccount();
+            Char source = account.getCharByName(args[1]);
+            if (source == null) {
+                chr.chatMessage(AdminChat, "Could not find source character %s on this account.", args[1]);
+                return;
+            }
+
+            try {
+                Char clone = CharacterCloneService.cloneAsShade(account, source, args[2]);
+                chr.chatMessage(AdminChat, "Created Shade %s (ID %d) from %s.", clone.getName(), clone.getId(), source.getName());
+                chr.chatMessage(AdminChat, "AP/SP were left at character-creation defaults. Use !pocket separately if needed.");
+            } catch (Exception e) {
+                log.error("Failed to clone character {} as Shade {}", source.getName(), args[2], e);
+                chr.chatMessage(AdminChat, "Shade clone failed: %s. Check the server log before retrying.", e.getMessage());
+                chr.chatMessage(AdminChat, "If the save had already started, verify the character list before attempting another clone.");
             }
         }
     }
