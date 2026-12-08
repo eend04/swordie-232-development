@@ -262,7 +262,6 @@ public final class CharacterCloneService {
 
         return ItemData.getItemOptions().values().stream()
                 .filter(candidate -> candidate.getId() != source.getId())
-                .filter(candidate -> candidate.getOptionType() == source.getOptionType())
                 .filter(candidate -> candidate.getReqLevel() == source.getReqLevel())
                 .filter(candidate -> ItemGrade.getGradeByOption(candidate.getId()) == sourceGrade)
                 .filter(candidate -> matchesShadeStatValues(source, candidate))
