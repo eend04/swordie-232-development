@@ -199,6 +199,12 @@ public class CharDao implements SworDao<Char> {
                     "accid, " +
                     "familiarcodexmanager, " +
                     "bonusFinalDamage, " +
+                    "bonusAttackPercent, " +
+                    "bonusMagicAttackPercent, " +
+                    "bonusBossDamage, " +
+                    "bonusDamage, " +
+                    "bonusIgnoreEnemyDefense, " +
+                    "bonusAllStatPercent, " +
                     "id " +
                     ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         } else {
@@ -225,7 +231,13 @@ public class CharDao implements SworDao<Char> {
                     "petfunckeymap = ?," +
                     "accid = ?," +
                     "familiarcodexmanager = ?," +
-                    "bonusFinalDamage = ?" +
+                    "bonusFinalDamage = ?," +
+                    "bonusAttackPercent = ?," +
+                    "bonusMagicAttackPercent = ?," +
+                    "bonusBossDamage = ?," +
+                    "bonusDamage = ?," +
+                    "bonusIgnoreEnemyDefense = ?," +
+                    "bonusAllStatPercent = ?" +
                     " WHERE ID = ?";
         }
         long id = DatabaseManager.executeQuery(query,
@@ -252,6 +264,12 @@ public class CharDao implements SworDao<Char> {
                 account.getId(),
                 chr.getFamiliarCodexManager().getId(),
                 chr.getBonusFinalDamage(),
+                chr.getBonusAttackPercent(),
+                chr.getBonusMagicAttackPercent(),
+                chr.getBonusBossDamage(),
+                chr.getBonusDamage(),
+                chr.getBonusIgnoreEnemyDefense(),
+                chr.getBonusAllStatPercent(),
                 chr.getId()
         );
         if (needsId) {
@@ -326,6 +344,12 @@ public class CharDao implements SworDao<Char> {
                     "petfunckeymap, " +
                     "familiarcodexmanager, " +
                     "bonusFinalDamage, " +
+                    "bonusAttackPercent, " +
+                    "bonusMagicAttackPercent, " +
+                    "bonusBossDamage, " +
+                    "bonusDamage, " +
+                    "bonusIgnoreEnemyDefense, " +
+                    "bonusAllStatPercent, " +
                     "id " +
                     ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         } else {
@@ -351,7 +375,13 @@ public class CharDao implements SworDao<Char> {
                     "quickslotKeys = ?," +
                     "petfunckeymap = ?," +
                     "familiarcodexmanager = ?," +
-                    "bonusFinalDamage = ?" +
+                    "bonusFinalDamage = ?," +
+                    "bonusAttackPercent = ?," +
+                    "bonusMagicAttackPercent = ?," +
+                    "bonusBossDamage = ?," +
+                    "bonusDamage = ?," +
+                    "bonusIgnoreEnemyDefense = ?," +
+                    "bonusAllStatPercent = ?" +
                     " WHERE ID = ?";
         }
         long id = DatabaseManager.executeQuery(query,
@@ -377,6 +407,12 @@ public class CharDao implements SworDao<Char> {
                 InlinedIntArrayConverter.toDbColumn(chr.getPetFuncKeyMap()),
                 chr.getFamiliarCodexManager().getId(),
                 chr.getBonusFinalDamage(),
+                chr.getBonusAttackPercent(),
+                chr.getBonusMagicAttackPercent(),
+                chr.getBonusBossDamage(),
+                chr.getBonusDamage(),
+                chr.getBonusIgnoreEnemyDefense(),
+                chr.getBonusAllStatPercent(),
                 chr.getId()
         );
         if (needsId) {
@@ -427,6 +463,12 @@ public class CharDao implements SworDao<Char> {
             chr.setGuildId(resultSet.getInt(alias + ".guild"));
             chr.setRewardPoints(resultSet.getInt(alias + ".rewardPoints"));
             chr.setBonusFinalDamage(resultSet.getInt(alias + ".bonusFinalDamage"));
+            chr.setBonusAttackPercent(resultSet.getInt(alias + ".bonusAttackPercent"));
+            chr.setBonusMagicAttackPercent(resultSet.getInt(alias + ".bonusMagicAttackPercent"));
+            chr.setBonusBossDamage(resultSet.getInt(alias + ".bonusBossDamage"));
+            chr.setBonusDamage(resultSet.getInt(alias + ".bonusDamage"));
+            chr.setBonusIgnoreEnemyDefense(resultSet.getInt(alias + ".bonusIgnoreEnemyDefense"));
+            chr.setBonusAllStatPercent(resultSet.getInt(alias + ".bonusAllStatPercent"));
             chr.setPartyID(resultSet.getInt(alias + ".partyid"));
             chr.setPreviousFieldID(resultSet.getInt(alias + ".previousFieldID"));
             chr.setQuickslotKeys(InlinedIntArrayConverter.fromDbColumn(resultSet.getString(alias + ".quickslotKeys")));
