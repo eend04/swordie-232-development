@@ -63,7 +63,7 @@ def get_equip_by_item_selection(item_selection):
 
 
 def do_cubing():
-    auto_cube_cost = 5000
+    auto_cube_cost = 10000
     max_combinations = 4  # the max amount of different combinations allowed
     combination_list = []  # List<Map<String, Integer>>
 
@@ -205,7 +205,7 @@ def do_cubing():
 
 
                 selected_option = option_list[option_sel]
-                value = sm.sendAskNumber("How much {} do you wish to cube for?".format(selected_option), 0, 0, 5000)
+                value = sm.sendAskNumber("How much {} do you wish to cube for?".format(selected_option), 0, 0, 10000)
                 if value == 0 and selected_option in selected_combination:
                     del selected_combination[selected_option]
                 elif value > 0:
