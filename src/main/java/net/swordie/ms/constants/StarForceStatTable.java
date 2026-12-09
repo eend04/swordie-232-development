@@ -130,8 +130,9 @@ public final class StarForceStatTable {
                 if (star <= 22) {
                     return WEAPON_CLASS_STAT_DELTA[star - 16][bracket];
                 }
-                if (star <= 25) {
-                    return 0;
+                if (star <= 30) {
+                    // Bonus reward: repeat the weapon's 22★ main-stat gain at every star from 23★ to 30★.
+                    return WEAPON_CLASS_STAT_DELTA[22 - 16][bracket];
                 }
                 return null;
             }
@@ -193,8 +194,8 @@ public final class StarForceStatTable {
                 return ARMOR_CLASS_STAT_DELTA[star - 16][bracket];
             }
             if (star <= 30) {
-                // Armor/accessories receive no additional class stats at 23-30★.
-                return 0;
+                // Bonus reward: repeat the item's 22★ main-stat gain at every star from 23★ to 30★.
+                return ARMOR_CLASS_STAT_DELTA[22 - 16][bracket];
             }
             return null;
         }

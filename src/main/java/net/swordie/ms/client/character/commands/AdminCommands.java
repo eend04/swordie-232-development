@@ -158,6 +158,28 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
         }
     }
 
+    @Command(names = {"recalcsf"}, requiredType = Admin)
+    public static class RecalculateStarForce extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            int updated = 0;
+
+            // Recalculate and resend only currently equipped items.
+            for (Item item : chr.getEquippedInventory().getItems()) {
+                if (item instanceof Equip) {
+                    Equip equip = (Equip) item;
+                    equip.recalcEnchantmentStats();
+                    equip.updateToChar(chr);
+                    updated++;
+                }
+            }
+
+            // Rebuild the character's equipment-derived base stat cache.
+            chr.initBaseStats();
+
+            chr.chatMessage("Recalculated Star Force stats and refreshed %d equipped items.", updated);
+        }
+    }
+
     @Command(names = {"showfd"}, requiredType = Admin)
     public static class ShowFinalDamage extends AdminCommand {
         public static void execute(Char chr, String[] args) {
