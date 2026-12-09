@@ -273,6 +273,9 @@ public class CharDao implements SworDao<Char> {
                 chr.getBonusDamage(),
                 chr.getBonusIgnoreEnemyDefense(),
                 chr.getBonusAllStatPercent(),
+                chr.getBonusCriticalDamage(),
+                chr.getBonusFlatAttack(),
+                chr.getBonusFlatAllStat(),
                 chr.getId()
         );
         if (needsId) {
@@ -419,6 +422,9 @@ public class CharDao implements SworDao<Char> {
                 chr.getBonusDamage(),
                 chr.getBonusIgnoreEnemyDefense(),
                 chr.getBonusAllStatPercent(),
+                chr.getBonusCriticalDamage(),
+                chr.getBonusFlatAttack(),
+                chr.getBonusFlatAllStat(),
                 chr.getId()
         );
         if (needsId) {
