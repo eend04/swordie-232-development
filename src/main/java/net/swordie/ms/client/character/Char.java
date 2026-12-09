@@ -180,6 +180,9 @@ public class Char {
     private int bonusDamage;
     private int bonusIgnoreEnemyDefense;
     private int bonusAllStatPercent;
+    private int bonusCriticalDamage;
+    private int bonusFlatAttack;
+    private int bonusFlatAllStat;
 
     private int id;
     private int userId;
@@ -4607,6 +4610,9 @@ public class Char {
     private static final int PERSISTENT_DAMAGE_SOURCE = 999999995;
     private static final int PERSISTENT_IED_SOURCE = 999999994;
     private static final int PERSISTENT_ALL_STAT_PERCENT_SOURCE = 999999993;
+    private static final int PERSISTENT_CRITICAL_DAMAGE_SOURCE = 999999992;
+    private static final int PERSISTENT_FLAT_ATTACK_SOURCE = 999999991;
+    private static final int PERSISTENT_FLAT_ALL_STAT_SOURCE = 999999990;
 
     public int getBonusFinalDamage() { return bonusFinalDamage; }
     public void setBonusFinalDamage(int value) { bonusFinalDamage = value; }
@@ -4622,6 +4628,12 @@ public class Char {
     public void setBonusIgnoreEnemyDefense(int value) { bonusIgnoreEnemyDefense = value; }
     public int getBonusAllStatPercent() { return bonusAllStatPercent; }
     public void setBonusAllStatPercent(int value) { bonusAllStatPercent = value; }
+    public int getBonusCriticalDamage() { return bonusCriticalDamage; }
+    public void setBonusCriticalDamage(int value) { bonusCriticalDamage = value; }
+    public int getBonusFlatAttack() { return bonusFlatAttack; }
+    public void setBonusFlatAttack(int value) { bonusFlatAttack = value; }
+    public int getBonusFlatAllStat() { return bonusFlatAllStat; }
+    public void setBonusFlatAllStat(int value) { bonusFlatAllStat = value; }
 
     private void applyPersistentStat(TemporaryStatManager tsm, CharacterTemporaryStat cts, int sourceId, int value) {
         Option currentOption = tsm.getOptByCTSAndSkill(cts, sourceId);
@@ -4645,6 +4657,9 @@ public class Char {
         applyPersistentStat(tsm, IndieDamR, PERSISTENT_DAMAGE_SOURCE, bonusDamage);
         applyPersistentStat(tsm, IndieIgnoreMobpdpR, PERSISTENT_IED_SOURCE, bonusIgnoreEnemyDefense);
         applyPersistentStat(tsm, IndieAllStatR, PERSISTENT_ALL_STAT_PERCENT_SOURCE, bonusAllStatPercent);
+        applyPersistentStat(tsm, IndieCrDmg, PERSISTENT_CRITICAL_DAMAGE_SOURCE, bonusCriticalDamage);
+        applyPersistentStat(tsm, IndiePAD, PERSISTENT_FLAT_ATTACK_SOURCE, bonusFlatAttack);
+        applyPersistentStat(tsm, IndieAllStat, PERSISTENT_FLAT_ALL_STAT_SOURCE, bonusFlatAllStat);
         tsm.sendSetStatPacket();
     }
 
