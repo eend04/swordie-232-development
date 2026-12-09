@@ -6,8 +6,10 @@ from net.swordie.ms.constants import ItemConstants
 
 powerfulFlameID = ItemConstants.POWERFUL_REBIRTH_FLAME
 eternalFlameID = ItemConstants.ETERNAL_REBIRTH_FLAME
-flameNXCost = 20000
-requiredNXPerRoll = 30000
+powerfulFlameNXCost = 20000
+eternalFlameNXCost = 40000
+powerfulAutoFlameNXCost = 30000
+eternalAutoFlameNXCost = 60000
 bulkSize = 500
 
 selection = sm.sendNext(
@@ -19,6 +21,7 @@ selection = sm.sendNext(
 
 if selection in [0, 1]:  # Buy Flames
     flameID = powerfulFlameID if selection == 0 else eternalFlameID
+    flameNXCost = powerfulFlameNXCost if selection == 0 else eternalFlameNXCost
     NX = sm.getChr().getNX()
     amount = sm.sendAskNumber(
         "You currently have #r%s NX#b" % format(NX, ',') +
@@ -31,6 +34,8 @@ if selection in [0, 1]:  # Buy Flames
 
 if selection in [2, 3]:  # Auto Flame
     flameID = powerfulFlameID if selection == 2 else eternalFlameID
+    flameNXCost = powerfulFlameNXCost if selection == 2 else eternalFlameNXCost
+    requiredNXPerRoll = powerfulAutoFlameNXCost if selection == 2 else eternalAutoFlameNXCost
     newlist = []
     listitem = sorted(eval(sm.getEquipsFlameable()))
     for i in range(len(listitem)):
