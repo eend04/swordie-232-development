@@ -171,8 +171,14 @@ public class Char {
 
     private Client client;
     private int rewardPoints;
-    // Persistent character-wide final damage bonus, expressed as percentage points.
+    // Persistent character-wide stat bonuses, expressed as percentage points.
     private int bonusFinalDamage;
+    private int bonusAttackPercent;
+    private int bonusMagicAttackPercent;
+    private int bonusBossDamage;
+    private int bonusDamage;
+    private int bonusIgnoreEnemyDefense;
+    private int bonusAllStatPercent;
 
     private int id;
     private int userId;
@@ -4592,32 +4598,58 @@ public class Char {
         return (int) getTotalStatAsDouble(stat);
     }
 
+    // Each persistent stat uses its own source ID so the indie stat entries cannot collide.
     private static final int PERSISTENT_FINAL_DAMAGE_SOURCE = 999999999;
+    private static final int PERSISTENT_ATTACK_PERCENT_SOURCE = 999999998;
+    private static final int PERSISTENT_MAGIC_ATTACK_PERCENT_SOURCE = 999999997;
+    private static final int PERSISTENT_BOSS_DAMAGE_SOURCE = 999999996;
+    private static final int PERSISTENT_DAMAGE_SOURCE = 999999995;
+    private static final int PERSISTENT_IED_SOURCE = 999999994;
+    private static final int PERSISTENT_ALL_STAT_PERCENT_SOURCE = 999999993;
 
-    public int getBonusFinalDamage() {
-        return bonusFinalDamage;
-    }
+    public int getBonusFinalDamage() { return bonusFinalDamage; }
+    public void setBonusFinalDamage(int value) { bonusFinalDamage = value; }
+    public int getBonusAttackPercent() { return bonusAttackPercent; }
+    public void setBonusAttackPercent(int value) { bonusAttackPercent = value; }
+    public int getBonusMagicAttackPercent() { return bonusMagicAttackPercent; }
+    public void setBonusMagicAttackPercent(int value) { bonusMagicAttackPercent = value; }
+    public int getBonusBossDamage() { return bonusBossDamage; }
+    public void setBonusBossDamage(int value) { bonusBossDamage = value; }
+    public int getBonusDamage() { return bonusDamage; }
+    public void setBonusDamage(int value) { bonusDamage = value; }
+    public int getBonusIgnoreEnemyDefense() { return bonusIgnoreEnemyDefense; }
+    public void setBonusIgnoreEnemyDefense(int value) { bonusIgnoreEnemyDefense = value; }
+    public int getBonusAllStatPercent() { return bonusAllStatPercent; }
+    public void setBonusAllStatPercent(int value) { bonusAllStatPercent = value; }
 
-    public void setBonusFinalDamage(int bonusFinalDamage) {
-        this.bonusFinalDamage = bonusFinalDamage;
+    private void applyPersistentStat(TemporaryStatManager tsm, CharacterTemporaryStat cts, int sourceId, int value) {
+        Option currentOption = tsm.getOptByCTSAndSkill(cts, sourceId);
+        if (value > 0) {
+            tsm.putCharacterStatValue(cts, new Option(value, sourceId, 0));
+        } else if (currentOption != null) {
+            tsm.removeIndieStat(cts, currentOption);
+        }
     }
 
     /**
-     * Applies the persistent character-wide final damage bonus through the same
-     * client-recognised temporary-stat path used by final-damage buffs.
+     * Applies all saved character-wide bonuses through client-recognised indie stats.
+     * FD and IED are non-additive in BaseStat; the remaining stats are additive.
      */
-    public void applyPersistentFinalDamageStat() {
+    public void applyPersistentCharacterStats() {
         TemporaryStatManager tsm = getTemporaryStatManager();
-        Option currentOption = tsm.getOptByCTSAndSkill(IndiePMdR, PERSISTENT_FINAL_DAMAGE_SOURCE);
+        applyPersistentStat(tsm, IndiePMdR, PERSISTENT_FINAL_DAMAGE_SOURCE, bonusFinalDamage);
+        applyPersistentStat(tsm, IndiePADR, PERSISTENT_ATTACK_PERCENT_SOURCE, bonusAttackPercent);
+        applyPersistentStat(tsm, IndieMADR, PERSISTENT_MAGIC_ATTACK_PERCENT_SOURCE, bonusMagicAttackPercent);
+        applyPersistentStat(tsm, IndieBDR, PERSISTENT_BOSS_DAMAGE_SOURCE, bonusBossDamage);
+        applyPersistentStat(tsm, IndieDamR, PERSISTENT_DAMAGE_SOURCE, bonusDamage);
+        applyPersistentStat(tsm, IndieIgnoreMobpdpR, PERSISTENT_IED_SOURCE, bonusIgnoreEnemyDefense);
+        applyPersistentStat(tsm, IndieAllStatR, PERSISTENT_ALL_STAT_PERCENT_SOURCE, bonusAllStatPercent);
+        tsm.sendSetStatPacket();
+    }
 
-        if (bonusFinalDamage > 0) {
-            Option option = new Option(bonusFinalDamage, PERSISTENT_FINAL_DAMAGE_SOURCE, 0);
-            tsm.putCharacterStatValue(IndiePMdR, option);
-            tsm.sendSetStatPacket();
-        } else if (currentOption != null) {
-            tsm.removeIndieStat(IndiePMdR, currentOption);
-            tsm.sendResetStatPacket();
-        }
+    /** Backwards-compatible entry point used by existing FD command code. */
+    public void applyPersistentFinalDamageStat() {
+        applyPersistentCharacterStats();
     }
 
     /**
