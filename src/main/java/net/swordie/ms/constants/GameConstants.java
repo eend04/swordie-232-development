@@ -67,6 +67,10 @@ public class GameConstants {
     public static final double DEFAULT_FIELD_MOB_RATE_BY_MOBGEN_COUNT = 1.5; // Standard map capacity multiplier
     public static final double MOBGEN_SPAWN_MULTIPLIER = 1.0; // Standard monsters spawned per eligible MobGen per generation cycle
 
+    // Reversible feature toggles
+    public static final boolean ENABLE_NX_DROP_RATE_BOOST = false;
+    public static final boolean ENABLE_CONTINENTAL_GRANDIS_SPAWN_BOOST = false;
+
     // Continental Grandis (Cernium, Burning Cernium, Hotel Arcus)
     public static final double CONTINENTAL_GRANDIS_MOB_CAPACITY_MULTIPLIER = 1.7;
     public static final double CONTINENTAL_GRANDIS_MOBGEN_SPAWN_MULTIPLIER = 1.5;
@@ -81,13 +85,13 @@ public class GameConstants {
     }
 
     public static double getFieldMobCapacityMultiplier(int mapId) {
-        return isContinentalGrandisMap(mapId)
+        return ENABLE_CONTINENTAL_GRANDIS_SPAWN_BOOST && isContinentalGrandisMap(mapId)
                 ? CONTINENTAL_GRANDIS_MOB_CAPACITY_MULTIPLIER
                 : DEFAULT_FIELD_MOB_RATE_BY_MOBGEN_COUNT;
     }
 
     public static double getMobGenSpawnMultiplier(int mapId) {
-        return isContinentalGrandisMap(mapId)
+        return ENABLE_CONTINENTAL_GRANDIS_SPAWN_BOOST && isContinentalGrandisMap(mapId)
                 ? CONTINENTAL_GRANDIS_MOBGEN_SPAWN_MULTIPLIER
                 : MOBGEN_SPAWN_MULTIPLIER;
     }
