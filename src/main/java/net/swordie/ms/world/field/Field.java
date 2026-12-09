@@ -1133,7 +1133,7 @@ public class Field {
             // DropInfo.willDrop handles the normal chance calculation and its 100% cap.
             //
             int effectiveDropRate = dropRate;
-            if (mob != null) {
+            if (mob != null && GameConstants.ENABLE_NX_DROP_RATE_BOOST) {
                 effectiveDropRate = (int) Math.min(Integer.MAX_VALUE,
                         Math.round(dropRate * mob.getNxDropMultiplier()));
             }
