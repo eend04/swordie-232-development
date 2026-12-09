@@ -86,6 +86,12 @@ public final class CharacterCloneService {
 
         clone.setUserId(source.getUserId());
         clone.setBonusFinalDamage(source.getBonusFinalDamage());
+        clone.setBonusAttackPercent(source.getBonusAttackPercent());
+        clone.setBonusMagicAttackPercent(source.getBonusMagicAttackPercent());
+        clone.setBonusBossDamage(source.getBonusBossDamage());
+        clone.setBonusDamage(source.getBonusDamage());
+        clone.setBonusIgnoreEnemyDefense(source.getBonusIgnoreEnemyDefense());
+        clone.setBonusAllStatPercent(source.getBonusAllStatPercent());
 
         // Initialise Shade's normal base creation stats while the new character is
         // still level 1. This mirrors LoginHandler's creation flow and avoids triggering
