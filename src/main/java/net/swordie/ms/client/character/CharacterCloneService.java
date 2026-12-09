@@ -177,7 +177,10 @@ public final class CharacterCloneService {
         }
         if (persisted.getAvatarData().getCharacterStat().getCharacterId() != persisted.getId()
                 || persisted.getJob() != SHADE_JOB_ID || persisted.getLevel() != source.getLevel()
-                || persisted.getBonusFinalDamage() != source.getBonusFinalDamage()) {
+                || persisted.getBonusFinalDamage() != source.getBonusFinalDamage()
+                || persisted.getBonusCriticalDamage() != source.getBonusCriticalDamage()
+                || persisted.getBonusFlatAttack() != source.getBonusFlatAttack()
+                || persisted.getBonusFlatAllStat() != source.getBonusFlatAllStat()) {
             throw new IllegalStateException("The saved character did not retain its requested class, level, or final damage value.");
         }
 
