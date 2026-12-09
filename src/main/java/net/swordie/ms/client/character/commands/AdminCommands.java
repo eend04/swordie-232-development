@@ -319,8 +319,11 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
             chr.chatMessage("Current All Stat%% - STR: %d%% | DEX: %d%% | INT: %d%% | LUK: %d%%",
                     chr.getTotalStat(BaseStat.strR), chr.getTotalStat(BaseStat.dexR),
                     chr.getTotalStat(BaseStat.intR), chr.getTotalStat(BaseStat.lukR));
-            chr.chatMessage("Current totals - Crit Damage: %d%% | Flat ATT: %d | Flat All Stat: %d",
-                    chr.getTotalStat(BaseStat.crDmg), chr.getTotalStat(BaseStat.pad), chr.getTotalStat(BaseStat.allStat));
+            chr.chatMessage("Current totals - Crit Damage: %d%% | Flat ATT: %d",
+                    chr.getTotalStat(BaseStat.crDmg), chr.getTotalStat(BaseStat.pad));
+            chr.chatMessage("Current flat main stats - STR: %d | DEX: %d | INT: %d | LUK: %d",
+                    chr.getTotalStat(BaseStat.str), chr.getTotalStat(BaseStat.dex),
+                    chr.getTotalStat(BaseStat.inte), chr.getTotalStat(BaseStat.luk));
         }
     }
 
