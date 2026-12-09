@@ -95,6 +95,28 @@ public class AdminCommands {
     private static final UserDao userDao = (UserDao) SworDaoFactory.getByClass(User.class);
 
 
+private static void setPersistentFlatStat(Char chr, String[] args, String commandName, String statName, IntConsumer setter) {
+    if (args.length < 2) {
+        chr.chatMessage("Usage: !%s <amount> (use 0 to remove the bonus)", commandName);
+        return;
+    }
+    final int bonus;
+    try {
+        bonus = Integer.parseInt(args[1]);
+    } catch (NumberFormatException e) {
+        chr.chatMessage("The %s bonus must be a whole number.", statName);
+        return;
+    }
+    if (bonus < 0 || bonus > 1000000) {
+        chr.chatMessage("The %s bonus must be between 0 and 1000000.", statName);
+        return;
+    }
+    setter.accept(bonus);
+    chr.applyPersistentCharacterStats();
+    charDao.saveOrUpdate(chr);
+    chr.chatMessage("Your persistent character-wide %s bonus is now %d.", statName, bonus);
+}
+
 private static void setPersistentStat(Char chr, String[] args, String commandName, String statName, IntConsumer setter) {
     if (args.length < 2) {
         chr.chatMessage("Usage: !%s <percent> (use 0 to remove the bonus)", commandName);
@@ -259,6 +281,27 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
         }
     }
 
+    @Command(names = {"setcritdmg"}, requiredType = Admin)
+    public static class SetCriticalDamage extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentStat(chr, args, "setcritdmg", "Critical Damage", chr::setBonusCriticalDamage);
+        }
+    }
+
+    @Command(names = {"setflatatt"}, requiredType = Admin)
+    public static class SetFlatAttack extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentFlatStat(chr, args, "setflatatt", "Flat ATT", chr::setBonusFlatAttack);
+        }
+    }
+
+    @Command(names = {"setflatallstat"}, requiredType = Admin)
+    public static class SetFlatAllStat extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentFlatStat(chr, args, "setflatallstat", "Flat All Stat", chr::setBonusFlatAllStat);
+        }
+    }
+
     @Command(names = {"showstats"}, requiredType = Admin)
     public static class ShowPersistentStats extends AdminCommand {
         public static void execute(Char chr, String[] args) {
@@ -267,7 +310,8 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
                     chr.getBonusFinalDamage(), chr.getBonusAttackPercent(), chr.getBonusMagicAttackPercent());
             chr.chatMessage("Boss Damage: %d%% | Damage: %d%% | IED: %d%%",
                     chr.getBonusBossDamage(), chr.getBonusDamage(), chr.getBonusIgnoreEnemyDefense());
-            chr.chatMessage("All Stat: %d%%", chr.getBonusAllStatPercent());
+            chr.chatMessage("All Stat: %d%% | Critical Damage: %d%%", chr.getBonusAllStatPercent(), chr.getBonusCriticalDamage());
+            chr.chatMessage("Flat ATT: %d | Flat All Stat: %d", chr.getBonusFlatAttack(), chr.getBonusFlatAllStat());
             chr.chatMessage("Current totals - FD: %d%% | ATT: %d%% | MATT: %d%%",
                     chr.getTotalStat(BaseStat.fd), chr.getTotalStat(BaseStat.padR), chr.getTotalStat(BaseStat.madR));
             chr.chatMessage("Current totals - BD: %d%% | Damage: %d%% | IED: %d%%",
@@ -275,6 +319,8 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
             chr.chatMessage("Current All Stat%% - STR: %d%% | DEX: %d%% | INT: %d%% | LUK: %d%%",
                     chr.getTotalStat(BaseStat.strR), chr.getTotalStat(BaseStat.dexR),
                     chr.getTotalStat(BaseStat.intR), chr.getTotalStat(BaseStat.lukR));
+            chr.chatMessage("Current totals - Crit Damage: %d%% | Flat ATT: %d | Flat All Stat: %d",
+                    chr.getTotalStat(BaseStat.crDmg), chr.getTotalStat(BaseStat.pad), chr.getTotalStat(BaseStat.allStat));
         }
     }
 
