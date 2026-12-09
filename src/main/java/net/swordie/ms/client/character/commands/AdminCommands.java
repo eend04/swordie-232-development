@@ -95,9 +95,9 @@ public class AdminCommands {
     private static final UserDao userDao = (UserDao) SworDaoFactory.getByClass(User.class);
 
 
-private static void setPersistentStat(Char chr, String[] args, String statName, IntConsumer setter) {
+private static void setPersistentStat(Char chr, String[] args, String commandName, String statName, IntConsumer setter) {
     if (args.length < 2) {
-        chr.chatMessage("Usage: !set%s <percent> (use 0 to remove the bonus)", statName.toLowerCase().replace(" ", ""));
+        chr.chatMessage("Usage: !%s <percent> (use 0 to remove the bonus)", commandName);
         return;
     }
 
@@ -220,42 +220,42 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
     @Command(names = {"setatt"}, requiredType = Admin)
     public static class SetAttackPercent extends AdminCommand {
         public static void execute(Char chr, String[] args) {
-            setPersistentStat(chr, args, "ATT%", chr::setBonusAttackPercent);
+            setPersistentStat(chr, args, "setatt", "ATT%", chr::setBonusAttackPercent);
         }
     }
 
     @Command(names = {"setmatt"}, requiredType = Admin)
     public static class SetMagicAttackPercent extends AdminCommand {
         public static void execute(Char chr, String[] args) {
-            setPersistentStat(chr, args, "MATT%", chr::setBonusMagicAttackPercent);
+            setPersistentStat(chr, args, "setmatt", "MATT%", chr::setBonusMagicAttackPercent);
         }
     }
 
     @Command(names = {"setbd"}, requiredType = Admin)
     public static class SetBossDamage extends AdminCommand {
         public static void execute(Char chr, String[] args) {
-            setPersistentStat(chr, args, "Boss Damage", chr::setBonusBossDamage);
+            setPersistentStat(chr, args, "setbd", "Boss Damage", chr::setBonusBossDamage);
         }
     }
 
     @Command(names = {"setdmg"}, requiredType = Admin)
     public static class SetDamage extends AdminCommand {
         public static void execute(Char chr, String[] args) {
-            setPersistentStat(chr, args, "Damage", chr::setBonusDamage);
+            setPersistentStat(chr, args, "setdmg", "Damage", chr::setBonusDamage);
         }
     }
 
     @Command(names = {"setied"}, requiredType = Admin)
     public static class SetIgnoreEnemyDefense extends AdminCommand {
         public static void execute(Char chr, String[] args) {
-            setPersistentStat(chr, args, "IED", chr::setBonusIgnoreEnemyDefense);
+            setPersistentStat(chr, args, "setied", "IED", chr::setBonusIgnoreEnemyDefense);
         }
     }
 
     @Command(names = {"setallstat"}, requiredType = Admin)
     public static class SetAllStatPercent extends AdminCommand {
         public static void execute(Char chr, String[] args) {
-            setPersistentStat(chr, args, "All Stat%", chr::setBonusAllStatPercent);
+            setPersistentStat(chr, args, "setallstat", "All Stat%", chr::setBonusAllStatPercent);
         }
     }
 
