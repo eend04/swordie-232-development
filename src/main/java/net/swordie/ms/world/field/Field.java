@@ -1138,7 +1138,7 @@ public class Field {
                         Math.round(dropRate * mob.getNxDropMultiplier()));
             }
 
-            //
+            //t
             // if the drop will drop, given the drop chances
             //
             if (dropInfo.willDrop(effectiveDropRate)) {
