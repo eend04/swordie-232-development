@@ -1764,7 +1764,9 @@ private static final Map<Integer, Integer> UPGRADE_LEVEL_OVERRIDES = Map.ofEntri
         Map.entry(1672069, 200), // outlaw heart
 		
         // Existing custom override
-        Map.entry(1062158, 250)  // Homecoming Victory Bottom
+        Map.entry(1062158, 250),  // Homecoming Victory Bottom
+		Map.entry(1143105, 250),  // The True Abyyss, becomes Immortal Legacy 
+		Map.entry(1113038, 250)  // Alient Fragment Ring, becomes Whisper of the Source alien set id is 276 setItemID
 );
 
     public int getReqLevel() {
