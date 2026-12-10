@@ -77,6 +77,7 @@ import java.text.NumberFormat;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.function.IntConsumer;
 
 import static net.swordie.ms.client.character.skills.temp.CharacterTemporaryStat.*;
 import static net.swordie.ms.enums.AccountType.*;
@@ -93,6 +94,53 @@ public class AdminCommands {
     private static final AccountDao accountDao = (AccountDao) SworDaoFactory.getByClass(Account.class);
     private static final UserDao userDao = (UserDao) SworDaoFactory.getByClass(User.class);
 
+
+private static void setPersistentFlatStat(Char chr, String[] args, String commandName, String statName, IntConsumer setter) {
+    if (args.length < 2) {
+        chr.chatMessage("Usage: !%s <amount> (use 0 to remove the bonus)", commandName);
+        return;
+    }
+    final int bonus;
+    try {
+        bonus = Integer.parseInt(args[1]);
+    } catch (NumberFormatException e) {
+        chr.chatMessage("The %s bonus must be a whole number.", statName);
+        return;
+    }
+    if (bonus < 0 || bonus > 1000000) {
+        chr.chatMessage("The %s bonus must be between 0 and 1000000.", statName);
+        return;
+    }
+    setter.accept(bonus);
+    chr.applyPersistentCharacterStats();
+    charDao.saveOrUpdate(chr);
+    chr.chatMessage("Your persistent character-wide %s bonus is now %d.", statName, bonus);
+}
+
+private static void setPersistentStat(Char chr, String[] args, String commandName, String statName, IntConsumer setter) {
+    if (args.length < 2) {
+        chr.chatMessage("Usage: !%s <percent> (use 0 to remove the bonus)", commandName);
+        return;
+    }
+
+    final int bonus;
+    try {
+        bonus = Integer.parseInt(args[1]);
+    } catch (NumberFormatException e) {
+        chr.chatMessage("The %s bonus must be a whole number.", statName);
+        return;
+    }
+
+    if (bonus < 0 || bonus > 1000) {
+        chr.chatMessage("The %s bonus must be between 0 and 1000.", statName);
+        return;
+    }
+
+    setter.accept(bonus);
+    chr.applyPersistentCharacterStats();
+    charDao.saveOrUpdate(chr);
+    chr.chatMessage("Your persistent character-wide %s bonus is now %d%%.", statName, bonus);
+}
 
 private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bossName) {
     Mob mob = MobData.getMobDeepCopyById(mobId);
@@ -152,7 +200,7 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
             }
 
             chr.setBonusFinalDamage(bonus);
-            chr.applyPersistentFinalDamageStat();
+            chr.applyPersistentCharacterStats();
             charDao.saveOrUpdate(chr);
             chr.chatMessage("Your character-wide final damage bonus is now %d%%.", bonus);
         }
@@ -188,6 +236,94 @@ private static void spawnBossWithFixedHp(Char chr, int mobId, long hp, String bo
 
             chr.chatMessage("Persistent character FD: %d%%", persistentFd);
             chr.chatMessage("Total current FD (multiplicative): %d%%", totalFd);
+        }
+    }
+
+    @Command(names = {"setatt"}, requiredType = Admin)
+    public static class SetAttackPercent extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentStat(chr, args, "setatt", "ATT%", chr::setBonusAttackPercent);
+        }
+    }
+
+    @Command(names = {"setmatt"}, requiredType = Admin)
+    public static class SetMagicAttackPercent extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentStat(chr, args, "setmatt", "MATT%", chr::setBonusMagicAttackPercent);
+        }
+    }
+
+    @Command(names = {"setbd"}, requiredType = Admin)
+    public static class SetBossDamage extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentStat(chr, args, "setbd", "Boss Damage", chr::setBonusBossDamage);
+        }
+    }
+
+    @Command(names = {"setdmg"}, requiredType = Admin)
+    public static class SetDamage extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentStat(chr, args, "setdmg", "Damage", chr::setBonusDamage);
+        }
+    }
+
+    @Command(names = {"setied"}, requiredType = Admin)
+    public static class SetIgnoreEnemyDefense extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentStat(chr, args, "setied", "IED", chr::setBonusIgnoreEnemyDefense);
+        }
+    }
+
+    @Command(names = {"setallstat"}, requiredType = Admin)
+    public static class SetAllStatPercent extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentStat(chr, args, "setallstat", "All Stat%", chr::setBonusAllStatPercent);
+        }
+    }
+
+    @Command(names = {"setcritdmg"}, requiredType = Admin)
+    public static class SetCriticalDamage extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentStat(chr, args, "setcritdmg", "Critical Damage", chr::setBonusCriticalDamage);
+        }
+    }
+
+    @Command(names = {"setflatatt"}, requiredType = Admin)
+    public static class SetFlatAttack extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentFlatStat(chr, args, "setflatatt", "Flat ATT", chr::setBonusFlatAttack);
+        }
+    }
+
+    @Command(names = {"setflatallstat"}, requiredType = Admin)
+    public static class SetFlatAllStat extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            setPersistentFlatStat(chr, args, "setflatallstat", "Flat All Stat", chr::setBonusFlatAllStat);
+        }
+    }
+
+    @Command(names = {"showstats"}, requiredType = Admin)
+    public static class ShowPersistentStats extends AdminCommand {
+        public static void execute(Char chr, String[] args) {
+            chr.chatMessage("Persistent character-wide bonuses:");
+            chr.chatMessage("FD: %d%% | ATT: %d%% | MATT: %d%%",
+                    chr.getBonusFinalDamage(), chr.getBonusAttackPercent(), chr.getBonusMagicAttackPercent());
+            chr.chatMessage("Boss Damage: %d%% | Damage: %d%% | IED: %d%%",
+                    chr.getBonusBossDamage(), chr.getBonusDamage(), chr.getBonusIgnoreEnemyDefense());
+            chr.chatMessage("All Stat: %d%% | Critical Damage: %d%%", chr.getBonusAllStatPercent(), chr.getBonusCriticalDamage());
+            chr.chatMessage("Flat ATT: %d | Flat All Stat: %d", chr.getBonusFlatAttack(), chr.getBonusFlatAllStat());
+            chr.chatMessage("Current totals - FD: %d%% | ATT: %d%% | MATT: %d%%",
+                    chr.getTotalStat(BaseStat.fd), chr.getTotalStat(BaseStat.padR), chr.getTotalStat(BaseStat.madR));
+            chr.chatMessage("Current totals - BD: %d%% | Damage: %d%% | IED: %d%%",
+                    chr.getTotalStat(BaseStat.bd), chr.getTotalStat(BaseStat.damR), chr.getTotalStat(BaseStat.ied));
+            chr.chatMessage("Current All Stat%% - STR: %d%% | DEX: %d%% | INT: %d%% | LUK: %d%%",
+                    chr.getTotalStat(BaseStat.strR), chr.getTotalStat(BaseStat.dexR),
+                    chr.getTotalStat(BaseStat.intR), chr.getTotalStat(BaseStat.lukR));
+            chr.chatMessage("Current totals - Crit Damage: %d%% | Flat ATT: %d",
+                    chr.getTotalStat(BaseStat.crDmg), chr.getTotalStat(BaseStat.pad));
+            chr.chatMessage("Current flat main stats - STR: %d | DEX: %d | INT: %d | LUK: %d",
+                    chr.getTotalStat(BaseStat.str), chr.getTotalStat(BaseStat.dex),
+                    chr.getTotalStat(BaseStat.inte), chr.getTotalStat(BaseStat.luk));
         }
     }
 

@@ -86,6 +86,15 @@ public final class CharacterCloneService {
 
         clone.setUserId(source.getUserId());
         clone.setBonusFinalDamage(source.getBonusFinalDamage());
+        clone.setBonusAttackPercent(source.getBonusAttackPercent());
+        clone.setBonusMagicAttackPercent(source.getBonusMagicAttackPercent());
+        clone.setBonusBossDamage(source.getBonusBossDamage());
+        clone.setBonusDamage(source.getBonusDamage());
+        clone.setBonusIgnoreEnemyDefense(source.getBonusIgnoreEnemyDefense());
+        clone.setBonusAllStatPercent(source.getBonusAllStatPercent());
+        clone.setBonusCriticalDamage(source.getBonusCriticalDamage());
+        clone.setBonusFlatAttack(source.getBonusFlatAttack());
+        clone.setBonusFlatAllStat(source.getBonusFlatAllStat());
 
         // Initialise Shade's normal base creation stats while the new character is
         // still level 1. This mirrors LoginHandler's creation flow and avoids triggering
@@ -168,7 +177,10 @@ public final class CharacterCloneService {
         }
         if (persisted.getAvatarData().getCharacterStat().getCharacterId() != persisted.getId()
                 || persisted.getJob() != SHADE_JOB_ID || persisted.getLevel() != source.getLevel()
-                || persisted.getBonusFinalDamage() != source.getBonusFinalDamage()) {
+                || persisted.getBonusFinalDamage() != source.getBonusFinalDamage()
+                || persisted.getBonusCriticalDamage() != source.getBonusCriticalDamage()
+                || persisted.getBonusFlatAttack() != source.getBonusFlatAttack()
+                || persisted.getBonusFlatAllStat() != source.getBonusFlatAllStat()) {
             throw new IllegalStateException("The saved character did not retain its requested class, level, or final damage value.");
         }
 
