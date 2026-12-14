@@ -1224,7 +1224,7 @@ public class GameConstants {
     }
 
 private static final int GUARANTEED_STARFORCE_START = 22;
-private static final long GUARANTEED_STARFORCE_COST_PER_STAR = 5_000_000_000L;
+private static final long GUARANTEED_STARFORCE_COST_PER_STAR = 2_500_000_000L;
 
 public static boolean isGuaranteedStarForce(Equip equip) {
     return equip != null
