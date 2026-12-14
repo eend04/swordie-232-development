@@ -111,10 +111,12 @@ public final class StarForceStatTable {
                 && !ItemConstants.isSecondary(itemId);
         // These slots use the same reduced Star Force stat progression as badges.
         // This only changes the stat table; it does not alter Star Force eligibility.
+        boolean totem = ItemConstants.isTotem(itemId) && reqLevel == 125;
         boolean badge = ItemConstants.isBadge(itemId)
                 || ItemConstants.isPocketItem(itemId)
                 || ItemConstants.isMedal(itemId)
-                || ItemConstants.isEmblem(itemId);
+                || ItemConstants.isEmblem(itemId)
+                || totem;
 
         if (weapon) {
             int bracket = getWeaponLevelBracket(reqLevel);
@@ -158,7 +160,8 @@ public final class StarForceStatTable {
             return null;
         }
 
-        int bracket = getArmorLevelBracket(reqLevel);
+        // Level 125 totems use the first (128-137) armor bracket, like badges.
+        int bracket = totem ? 0 : getArmorLevelBracket(reqLevel);
 
         if (bracket < 0) {
             return null;
