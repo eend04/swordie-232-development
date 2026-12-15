@@ -115,7 +115,9 @@ public class Mob extends Life {
     private MobSkill preparedSkillFromAttack;
     private int mobGroupSpawnProgress = 0;
 
-    // Cached once per mob death so NX and meso use the same randomized amount.
+    // Cache the randomized base NX amount once per mob death. The global NX rate is
+    // applied only to the actual NX drop, not to the NX-based meso multiplier.
+    private Integer baseNxDropAmountForDeath;
     private Integer nxDropAmountForDeath;
     private Integer finalNxDropAmountForDeath;
 
@@ -1148,9 +1150,16 @@ public class Mob extends Life {
         outPacket.encodeArr(new byte[15]);
     }
 
+    public int getBaseNxDropAmountForDeath() {
+        if (baseNxDropAmountForDeath == null) {
+            int base = MobConstants.getBaseNxDropAmount(this);
+            baseNxDropAmountForDeath = Util.getRandom(base, (base + base / 10)); // base + 10% random
+        }
+        return baseNxDropAmountForDeath;
+    }
+
     public int getNxDropAmount() {
-        int base = MobConstants.getBaseNxDropAmount(this);
-        return Util.getRandom(base, (base + base / 10)) * GameConstants.MOB_NX_RATE; // base + 10% random
+        return getBaseNxDropAmountForDeath() * GameConstants.MOB_NX_RATE;
     }
 
     public int getNxDropAmountForDeath() {
@@ -1352,8 +1361,10 @@ public class Mob extends Life {
     }
 
     public double getNxDropMultiplier() {
-        int finalNxAmount = getFinalNxDropAmount(getMostDamageChar());
-        return Math.max(1D, finalNxAmount / 40000D);
+        // Keep meso scaling tied to the mob's original NX value. Global NX rate
+        // and rune multipliers affect the NX drop itself, not this multiplier.
+        int baseNxAmount = getBaseNxDropAmountForDeath();
+        return Math.max(1D, baseNxAmount / 40000D);
     }
 
     public double getNxMesoMultiplier() {
