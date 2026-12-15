@@ -38,18 +38,20 @@ public final class StarForceStatTable {
 
     /*
      * Badge all-stat increases at stars 23-30.
-     * Values are per star and apply equally to STR, DEX, INT and LUK.
-     * Interpolated from +15 at 23★ to +17 at 30★.
+     * Columns: 128-137, 138-149, 150-159, 160-199, 200-249, 250.
+     * Each level bracket continues its 22★ badge value, with the same
+     * +0/+1/+2 interpolation used previously from 23★ through 30★.
+     * Values apply equally to STR, DEX, INT and LUK.
      */
-    private static final int[] BADGE_CLASS_STAT_DELTA = {
-            15, // 23★
-            15, // 24★
-            16, // 25★
-            16, // 26★
-            16, // 27★
-            17, // 28★
-            17, // 29★
-            17  // 30★
+    private static final int[][] BADGE_CLASS_STAT_DELTA = {
+            {9, 11, 13, 15, 17, 17},   // 23★
+            {9, 11, 13, 15, 17, 17},   // 24★
+            {10, 12, 14, 16, 18, 18},  // 25★
+            {10, 12, 14, 16, 18, 18},  // 26★
+            {10, 12, 14, 16, 18, 18},  // 27★
+            {11, 13, 15, 17, 19, 19},  // 28★
+            {11, 13, 15, 17, 19, 19},  // 29★
+            {11, 13, 15, 17, 19, 19}   // 30★
     };
 
     /*
@@ -172,11 +174,17 @@ public final class StarForceStatTable {
                 if (star <= 15) {
                     return getCommonClassStatDelta(star);
                 }
-                if (star <= 22) {
+                if (star <= 20) {
                     return ARMOR_CLASS_STAT_DELTA[star - 16][bracket];
                 }
+                if (star <= 22) {
+                    // The badge Wiki table gives +9 at 128-137 for both 21★ and 22★.
+                    // Other brackets match the armor table; 250 uses its armor-table +17 value
+                    // because the badge table does not publish a 250-level column.
+                    return bracket == 0 ? 9 : ARMOR_CLASS_STAT_DELTA[star - 16][bracket];
+                }
                 if (star <= 30) {
-                    return BADGE_CLASS_STAT_DELTA[star - 23];
+                    return BADGE_CLASS_STAT_DELTA[star - 23][bracket];
                 }
                 return null;
             }
