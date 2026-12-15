@@ -1149,6 +1149,22 @@ public static class SpawnHardDarknell3 extends AdminCommand {
     }
 }
 
+@Command(names = {"darknell10"}, requiredType = Tester)
+public static class SpawnHardDarknell10 extends AdminCommand {
+    public static void execute(Char chr, String[] args) {
+        spawnBossWithFixedHp(chr, BossConstants.DARKNELL_HARD,
+                1_600_000_000_000_000L, "Hard Darknell (10x HP)");
+    }
+}
+
+@Command(names = {"darknell25"}, requiredType = Tester)
+public static class SpawnHardDarknell25 extends AdminCommand {
+    public static void execute(Char chr, String[] args) {
+        spawnBossWithFixedHp(chr, BossConstants.DARKNELL_HARD,
+                4_000_000_000_000_000L, "Hard Darknell (25x HP)");
+    }
+}
+
 
     @Command(names = {"npc", "spawnnpc"}, requiredType = GameMaster)
     public static class NPC extends AdminCommand {
