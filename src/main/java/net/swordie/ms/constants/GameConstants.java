@@ -15,7 +15,7 @@ import net.swordie.ms.util.container.Triple;
 import java.util.*;
 
 /**
- * Created on 1/23/2018.
+ * Created on 1/23/2018 updated on 15/12/2026.
  */
 public class GameConstants {
     public static final int CHANNELS_PER_WORLD = 10;
